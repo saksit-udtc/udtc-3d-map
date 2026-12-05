@@ -1754,53 +1754,36 @@ export function buildCampusBuilding(
 
     totalHeight = plinthH + bodyH + parapetH + 0.5;
   } else if (loc.id === 10) {
-    // 10. แผนกวิชาช่างก่อสร้าง: 2-story workshop/academic building with slanted mono-pitch shed roof (high East +X, sloping down West -X), white soffit, red fascia trim, coral-orange center projecting glass bay, sandstone-brick columns, and diamond-grille ground windows
-    const floorH = 3.2;
-    const plinthH = 0.45;
-    const bodyH = 2 * floorH;
+    // 10. แผนกวิชาช่างก่อสร้าง:
+    // North Section: 2-story modern head block (sandstone-brick pillars, grey concrete floor-slab ledges,
+    //   West roll-up shutter + sloped concrete ramp, diamond-grille windows + hand-washing sink, 2nd-floor mint glass + 6 AC units,
+    //   North coral projecting bay window, slanted overhanging shed roof with white vented soffit, black diagonal struts & red fascia)
+    // South Section: Long 2-story steel-truss workshop wing (grey pilasters, 5 bays with grille windows, student benches,
+    //   terracotta double entrance door + canopy, "ก่อสร้าง - โยธา / CONSTRUCTION & CIVIL" signboard, breeze-block walls,
+    //   2nd-floor clerestory ribbon, and wide West cantilevered roof with dark-blue underside, red fascia & 6 exposed triangular steel trusses)
+    const plinthH = 0.42;
+    const headD = 11.0;
+    const headZ = -loc.d / 2 + headD / 2; // -9.0 (spans -14.5 .. -3.5)
+    const floorH = 3.25;
+    const headBodyH = 2 * floorH; // 6.5
 
-    const plinth = new THREE.Mesh(new THREE.BoxGeometry(loc.w + 0.8, plinthH, loc.d + 0.8), plinthMat);
-    plinth.position.y = plinthH / 2;
+    // Shared concrete base slab & wider West sidewalk apron
+    const plinth = new THREE.Mesh(
+      new THREE.BoxGeometry(loc.w + 2.6, plinthH, loc.d + 0.8),
+      plinthMat
+    );
+    plinth.position.set(-0.85, plinthH / 2, 0);
     plinth.castShadow = true;
     plinth.receiveShadow = true;
     group.add(plinth);
 
-    const body = new THREE.Mesh(new THREE.BoxGeometry(loc.w, bodyH, loc.d), wallMat);
-    body.position.y = plinthH + bodyH / 2;
-    body.castShadow = true;
-    body.receiveShadow = true;
-    group.add(body);
-
-    // Grey concrete horizontal slab & ring beam bands
-    const beamMat = new THREE.MeshStandardMaterial({ color: '#8f96a0', roughness: 0.72 });
-    const midBeam = new THREE.Mesh(new THREE.BoxGeometry(loc.w + 0.52, 0.46, loc.d + 0.52), beamMat);
-    midBeam.position.y = plinthH + floorH;
-    midBeam.castShadow = true;
-    group.add(midBeam);
-
-    const topBeam = new THREE.Mesh(new THREE.BoxGeometry(loc.w + 0.46, 0.42, loc.d + 0.46), beamMat);
-    topBeam.position.y = plinthH + bodyH;
-    topBeam.castShadow = true;
-    group.add(topBeam);
-
-    // 4 Sandstone / Stacked-Brick Clad Feature Columns on North (-Z) & South (+Z) facades
+    const frameWhiteMat = new THREE.MeshStandardMaterial({ color: '#e2e8f0', roughness: 0.48 });
+    const greyBeamMat = new THREE.MeshStandardMaterial({ color: '#949aa3', roughness: 0.72 });
     const brickPillarMat = new THREE.MeshStandardMaterial({
       map: ctx.textures.stonePillarTex,
       roughness: 0.85,
       metalness: 0.04,
     });
-    const pillarXs = [-loc.w / 2 + 0.35, -2.45, 2.45, loc.w / 2 - 0.35];
-    for (const side of [-1, 1]) {
-      for (const px of pillarXs) {
-        const col = new THREE.Mesh(new THREE.BoxGeometry(0.76, bodyH + 0.1, 0.72), brickPillarMat);
-        col.position.set(px, plinthH + bodyH / 2, side * (loc.d / 2 + 0.06));
-        col.castShadow = true;
-        col.receiveShadow = true;
-        group.add(col);
-      }
-    }
-
-    // Ground-floor diamond security grille windows (North & South wings + side walls)
     const grilleMat = new THREE.MeshStandardMaterial({
       map: ctx.textures.grilleWindowTex,
       emissiveMap: ctx.textures.grilleWindowTex,
@@ -1811,187 +1794,576 @@ export function buildCampusBuilding(
     });
     ctx.windowMaterials.push(grilleMat);
 
-    const wingWinXs = [-7.55, -4.55, 4.55, 7.55];
-    for (const side of [-1, 1]) {
-      for (const wx of wingWinXs) {
-        const gWin = new THREE.Mesh(new THREE.BoxGeometry(2.65, 1.9, 0.14), grilleMat);
-        gWin.position.set(wx, plinthH + 1.65, side * (loc.d / 2 + 0.04));
-        group.add(gWin);
-      }
-    }
+    const mintWinMat = new THREE.MeshStandardMaterial({
+      color: '#5a8f85',
+      emissive: new THREE.Color('#ffd275'),
+      emissiveIntensity: 0,
+      roughness: 0.16,
+      metalness: 0.42,
+    });
+    ctx.windowMaterials.push(mintWinMat);
 
-    // Center ground-floor recessed roll-up shutter door on North (-Z) & South (+Z)
     const shutterMat = new THREE.MeshStandardMaterial({
       map: ctx.textures.rollShutterTex,
       roughness: 0.55,
       metalness: 0.38,
     });
-    for (const side of [-1, 1]) {
-      const shutter = new THREE.Mesh(new THREE.BoxGeometry(2.85, 2.65, 0.16), shutterMat);
-      shutter.position.set(0, plinthH + 1.325, side * (loc.d / 2 + 0.02));
-      group.add(shutter);
-    }
-
-    // 2nd-floor teal-green tinted glass windows + white mullions on North & South wings
-    const tealWinMat = new THREE.MeshStandardMaterial({
-      color: '#387670',
-      emissive: new THREE.Color('#ffd275'),
-      emissiveIntensity: 0,
-      roughness: 0.16,
-      metalness: 0.45,
-    });
-    ctx.windowMaterials.push(tealWinMat);
-    const frameWhiteMat = new THREE.MeshStandardMaterial({ color: '#e2e8f0', roughness: 0.5 });
-
-    for (const side of [-1, 1]) {
-      for (const wx of wingWinXs) {
-        const tWin = new THREE.Mesh(new THREE.BoxGeometry(2.65, 1.95, 0.14), tealWinMat);
-        tWin.position.set(wx, plinthH + floorH + 1.68, side * (loc.d / 2 + 0.04));
-        group.add(tWin);
-
-        // Crisp white window mullions & transom bar
-        const hBar = new THREE.Mesh(new THREE.BoxGeometry(2.7, 0.08, 0.18), frameWhiteMat);
-        hBar.position.set(wx, plinthH + floorH + 1.92, side * (loc.d / 2 + 0.05));
-        group.add(hBar);
-        for (const mx of [-0.66, 0, 0.66]) {
-          const vBar = new THREE.Mesh(new THREE.BoxGeometry(0.07, 1.96, 0.18), frameWhiteMat);
-          vBar.position.set(wx + mx, plinthH + floorH + 1.68, side * (loc.d / 2 + 0.05));
-          group.add(vBar);
-        }
-      }
-    }
-
-    // Side wall windows (East +X & West -X) for 360-degree visual detail
-    for (const sideX of [-1, 1]) {
-      for (let i = 0; i < 6; i++) {
-        const wz = ((i + 0.5) / 6 - 0.5) * (loc.d - 4.0);
-        const sWin1 = new THREE.Mesh(new THREE.BoxGeometry(0.14, 1.75, 2.5), grilleMat);
-        sWin1.position.set(sideX * (loc.w / 2 + 0.04), plinthH + 1.65, wz);
-        group.add(sWin1);
-
-        const sWin2 = new THREE.Mesh(new THREE.BoxGeometry(0.14, 1.85, 2.5), tealWinMat);
-        sWin2.position.set(sideX * (loc.w / 2 + 0.04), plinthH + floorH + 1.68, wz);
-        group.add(sWin2);
-      }
-    }
-
-    // Iconic Center Projecting Bay on North (-Z) Facade (Coral-orange framing + 3-sided teal glass bay)
-    const coralMat = new THREE.MeshStandardMaterial({ color: '#e26d4d', roughness: 0.58 });
-    const bayZ = -loc.d / 2 - 0.62;
-
-    const coralTopBox = new THREE.Mesh(new THREE.BoxGeometry(4.45, 0.95, 1.45), coralMat);
-    coralTopBox.position.set(0, plinthH + bodyH - 0.25, bayZ);
-    coralTopBox.castShadow = true;
-    group.add(coralTopBox);
-
-    const coralBottomBox = new THREE.Mesh(new THREE.BoxGeometry(4.45, 0.36, 1.45), coralMat);
-    coralBottomBox.position.set(0, plinthH + floorH + 0.18, bayZ);
-    coralBottomBox.castShadow = true;
-    group.add(coralBottomBox);
-
-    const bayGlass = new THREE.Mesh(new THREE.BoxGeometry(4.15, 2.02, 1.24), tealWinMat);
-    bayGlass.position.set(0, plinthH + floorH + 1.38, bayZ + 0.04);
-    group.add(bayGlass);
-
-    // White mullions wrapping the projecting 3-sided bay window
-    const bayHBar = new THREE.Mesh(new THREE.BoxGeometry(4.24, 0.09, 1.32), frameWhiteMat);
-    bayHBar.position.set(0, plinthH + floorH + 1.65, bayZ + 0.04);
-    group.add(bayHBar);
-    for (const bx of [-2.06, -0.7, 0.7, 2.06]) {
-      const bayVBar = new THREE.Mesh(new THREE.BoxGeometry(0.09, 2.04, 1.32), frameWhiteMat);
-      bayVBar.position.set(bx, plinthH + floorH + 1.38, bayZ + 0.04);
-      group.add(bayVBar);
-    }
-
-    // Tapering Dark-Brown Clerestory Wall beneath the Slanted Roof (high East +X, low West -X)
-    const lowWallH = 0.65;
-    const highWallH = 3.45;
-    const clereShape = new THREE.Shape();
-    clereShape.moveTo(-loc.w / 2, 0);
-    clereShape.lineTo(loc.w / 2, 0);
-    clereShape.lineTo(loc.w / 2, highWallH);
-    clereShape.lineTo(-loc.w / 2, lowWallH);
-    clereShape.closePath();
-
-    const clereGeo = new THREE.ExtrudeGeometry(clereShape, {
-      depth: loc.d - 0.2,
-      bevelEnabled: false,
-    });
-    clereGeo.translate(0, 0, -(loc.d - 0.2) / 2);
-    const clereMat = new THREE.MeshStandardMaterial({ color: '#3f261e', roughness: 0.86 });
-    const clereMesh = new THREE.Mesh(clereGeo, clereMat);
-    clereMesh.position.y = plinthH + bodyH;
-    clereMesh.castShadow = true;
-    clereMesh.receiveShadow = true;
-    group.add(clereMesh);
-
-    // Iconic Slanted Mono-Pitch Shed Roof (White soffit + Red fascia edge + Metal-sheet deck)
-    const rx1 = -loc.w / 2 - 1.45;
-    const rx2 = loc.w / 2 + 1.45;
-    const ry1 = 0.42;
-    const ry2 = 3.72;
-
-    const makeRoofLayer = (
-      yOffBottom: number,
-      yOffTop: number,
-      extDepth: number,
-      xInset: number,
-      mat: THREE.Material
-    ) => {
-      const s = new THREE.Shape();
-      s.moveTo(rx1 + xInset, ry1 + yOffBottom);
-      s.lineTo(rx2 - xInset, ry2 + yOffBottom);
-      s.lineTo(rx2 - xInset, ry2 + yOffTop);
-      s.lineTo(rx1 + xInset, ry1 + yOffTop);
-      s.closePath();
-      const geo = new THREE.ExtrudeGeometry(s, { depth: extDepth, bevelEnabled: false });
-      geo.translate(0, 0, -extDepth / 2);
-      const mesh = new THREE.Mesh(geo, mat);
-      mesh.position.y = plinthH + bodyH;
-      mesh.castShadow = true;
-      mesh.receiveShadow = true;
-      return mesh;
-    };
-
-    const soffitMat = new THREE.MeshStandardMaterial({ color: '#f1f5f9', roughness: 0.72 });
     const redFasciaMat = new THREE.MeshStandardMaterial({
       color: '#b93c36',
       roughness: 0.45,
       metalness: 0.22,
     });
     const metalDeckMat = new THREE.MeshStandardMaterial({
-      color: '#cbd5e1',
+      color: loc.roofColor,
       map: ctx.textures.roofTileTex,
-      roughness: 0.42,
-      metalness: 0.48,
+      roughness: 0.46,
+      metalness: 0.24,
     });
+    const acWhiteMat = new THREE.MeshStandardMaterial({ color: '#e8edf2', roughness: 0.55 });
+    const acFanMat = new THREE.MeshStandardMaterial({ color: '#334155', roughness: 0.65 });
 
-    group.add(makeRoofLayer(0, 0.26, loc.d + 2.5, 0.08, soffitMat));
-    group.add(makeRoofLayer(0.26, 0.54, loc.d + 2.72, 0, redFasciaMat));
-    group.add(makeRoofLayer(0.54, 0.64, loc.d + 2.46, 0.12, metalDeckMat));
+    const addAcUnit = (ax: number, ay: number, az: number, faceSignX: number) => {
+      const acBox = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.54, 0.78), acWhiteMat);
+      acBox.position.set(ax, ay, az);
+      acBox.castShadow = true;
+      group.add(acBox);
+      const fan = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.18, 0.04, 10), acFanMat);
+      fan.rotation.z = Math.PI / 2;
+      fan.position.set(ax + faceSignX * 0.16, ay, az - 0.12);
+      group.add(fan);
+    };
 
-    // Side Covered Workshop Awning on East (+X) flank (compact width to fit close to East perimeter wall)
-    const awningMat = new THREE.MeshStandardMaterial({
-      color: '#8b342e',
-      map: ctx.textures.roofTileTex,
-      roughness: 0.55,
-      metalness: 0.2,
-    });
-    const awning = new THREE.Mesh(new THREE.BoxGeometry(2.0, 0.16, 12.5), awningMat);
-    awning.position.set(loc.w / 2 + 0.9, 3.25, -3.5);
-    awning.rotation.z = -0.18;
-    awning.castShadow = true;
-    group.add(awning);
+    // =========================================================================
+    // SECTION A: NORTH 2-STORY HEAD BLOCK (z = -14.5 .. -3.5)
+    // =========================================================================
+    const headBody = new THREE.Mesh(new THREE.BoxGeometry(loc.w, headBodyH, headD), wallMat);
+    headBody.position.set(0, plinthH + headBodyH / 2, headZ);
+    headBody.castShadow = true;
+    headBody.receiveShadow = true;
+    group.add(headBody);
 
-    const postMat = new THREE.MeshStandardMaterial({ color: '#475569', roughness: 0.45, metalness: 0.6 });
-    for (const az of [-8.8, -3.5, 1.8]) {
-      const aPost = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 2.95, 6), postMat);
-      aPost.position.set(loc.w / 2 + 1.75, 1.48, az);
-      aPost.castShadow = true;
-      group.add(aPost);
+    // Projecting grey concrete 2nd-floor slab ledge wrapping North, West, and South of Head Block
+    const headMidSlab = new THREE.Mesh(
+      new THREE.BoxGeometry(loc.w + 0.85, 0.46, headD + 0.65),
+      greyBeamMat
+    );
+    headMidSlab.position.set(-0.1, plinthH + floorH, headZ);
+    headMidSlab.castShadow = true;
+    headMidSlab.receiveShadow = true;
+    group.add(headMidSlab);
+
+    // Crisp white upper window canopy/cornice right above 2nd-floor windows
+    const headTopShelf = new THREE.Mesh(
+      new THREE.BoxGeometry(loc.w + 0.95, 0.2, headD + 0.75),
+      frameWhiteMat
+    );
+    headTopShelf.position.set(-0.1, plinthH + headBodyH - 0.16, headZ);
+    headTopShelf.castShadow = true;
+    group.add(headTopShelf);
+
+    // Stacked Sandstone-Brick Clad Columns on Head Block corners & West/North dividers
+    const headStoneCols: [number, number][] = [
+      [-loc.w / 2 + 0.35, -loc.d / 2 + 0.35], // NW corner
+      [-loc.w / 2 + 0.35, headZ],             // West mid-divider
+      [-loc.w / 2 + 0.35, headZ + headD / 2 - 0.35], // SW corner of Head Block
+      [-2.45, -loc.d / 2 + 0.35],             // North left-center
+      [2.45, -loc.d / 2 + 0.35],              // North right-center
+      [loc.w / 2 - 0.35, -loc.d / 2 + 0.35],  // NE corner
+      [loc.w / 2 - 0.35, headZ + headD / 2 - 0.35], // SE corner of Head Block
+    ];
+    for (const [cx, cz] of headStoneCols) {
+      const col = new THREE.Mesh(new THREE.BoxGeometry(0.76, headBodyH + 0.08, 0.76), brickPillarMat);
+      col.position.set(cx, plinthH + headBodyH / 2, cz);
+      col.castShadow = true;
+      col.receiveShadow = true;
+      group.add(col);
     }
 
-    totalHeight = plinthH + bodyH + ry2 + 0.8;
+    // West (-X) Facade of Head Block (matching Photo 1 & Photo 2)
+    // 1. North bay: Steel roll-up shutter door + sloped concrete vehicle ramp
+    const westShutter = new THREE.Mesh(new THREE.BoxGeometry(0.18, 2.7, 3.3), shutterMat);
+    westShutter.position.set(-loc.w / 2 - 0.02, plinthH + 1.35, headZ - 2.65);
+    group.add(westShutter);
+
+    // Sloped concrete ramp leading up to roll-up shutter
+    const rampShape = new THREE.Shape();
+    rampShape.moveTo(0, 0);
+    rampShape.lineTo(1.55, 0);
+    rampShape.lineTo(1.55, plinthH + 0.04);
+    rampShape.closePath();
+    const rampGeo = new THREE.ExtrudeGeometry(rampShape, { depth: 3.3, bevelEnabled: false });
+    rampGeo.translate(0, 0, -1.65);
+    const rampMat = new THREE.MeshStandardMaterial({ color: '#7c828d', roughness: 0.88 });
+    const rampMesh = new THREE.Mesh(rampGeo, rampMat);
+    rampMesh.position.set(-loc.w / 2 - 1.55, 0.02, headZ - 2.65);
+    rampMesh.castShadow = true;
+    rampMesh.receiveShadow = true;
+    group.add(rampMesh);
+
+    // 2. South bay: 2 diamond-grille windows + wall-mounted hand-washing sink trough
+    for (const wz of [headZ + 1.45, headZ + 3.85]) {
+      const gWin = new THREE.Mesh(new THREE.BoxGeometry(0.14, 1.8, 2.05), grilleMat);
+      gWin.position.set(-loc.w / 2 - 0.04, plinthH + 1.82, wz);
+      group.add(gWin);
+    }
+    const sinkMat = new THREE.MeshStandardMaterial({ color: '#cbd5e1', roughness: 0.45 });
+    const sinkTrough = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.58, 3.6), sinkMat);
+    sinkTrough.position.set(-loc.w / 2 - 0.3, plinthH + 0.45, headZ + 2.65);
+    sinkTrough.castShadow = true;
+    group.add(sinkTrough);
+
+    // 3. West 2nd-floor mint-green glass window bays + white mullions + 6 York AC condenser units
+    for (const wz of [headZ - 2.65, headZ + 2.65]) {
+      const tWin = new THREE.Mesh(new THREE.BoxGeometry(0.14, 2.15, 4.1), mintWinMat);
+      tWin.position.set(-loc.w / 2 - 0.04, plinthH + floorH + 1.55, wz);
+      group.add(tWin);
+
+      const hBar = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.08, 4.18), frameWhiteMat);
+      hBar.position.set(-loc.w / 2 - 0.05, plinthH + floorH + 1.98, wz);
+      group.add(hBar);
+      for (const mz of [-1.35, 0, 1.35]) {
+        const vBar = new THREE.Mesh(new THREE.BoxGeometry(0.18, 2.18, 0.07), frameWhiteMat);
+        vBar.position.set(-loc.w / 2 - 0.05, plinthH + floorH + 1.55, wz + mz);
+        group.add(vBar);
+      }
+    }
+    // 6 AC condenser units sitting on the grey 2nd-floor ledge (exact match to Photo 1 & 2)
+    for (const az of [headZ - 4.0, headZ - 2.7, headZ - 1.4, headZ + 1.2, headZ + 2.5, headZ + 3.8]) {
+      addAcUnit(-loc.w / 2 - 0.24, plinthH + floorH + 0.52, az, -1);
+    }
+
+    // North (-Z) Facade of Head Block (left side of Photo 1)
+    const northWingXs = [-6.2, 6.2];
+    for (const wx of northWingXs) {
+      const gWin = new THREE.Mesh(new THREE.BoxGeometry(3.4, 1.85, 0.14), grilleMat);
+      gWin.position.set(wx, plinthH + 1.68, -loc.d / 2 - 0.04);
+      group.add(gWin);
+
+      const tWin = new THREE.Mesh(new THREE.BoxGeometry(3.4, 2.15, 0.14), mintWinMat);
+      tWin.position.set(wx, plinthH + floorH + 1.55, -loc.d / 2 - 0.04);
+      group.add(tWin);
+
+      const hBar = new THREE.Mesh(new THREE.BoxGeometry(3.46, 0.08, 0.18), frameWhiteMat);
+      hBar.position.set(wx, plinthH + floorH + 1.98, -loc.d / 2 - 0.05);
+      group.add(hBar);
+      for (const mx of [-1.1, 0, 1.1]) {
+        const vBar = new THREE.Mesh(new THREE.BoxGeometry(0.07, 2.18, 0.18), frameWhiteMat);
+        vBar.position.set(wx + mx, plinthH + floorH + 1.55, -loc.d / 2 - 0.05);
+        group.add(vBar);
+      }
+    }
+    // North center roll-up shutter + concrete steps
+    const northShutter = new THREE.Mesh(new THREE.BoxGeometry(2.7, 2.6, 0.16), shutterMat);
+    northShutter.position.set(0, plinthH + 1.3, -loc.d / 2 - 0.02);
+    group.add(northShutter);
+    const northStep = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.22, 0.8), greyBeamMat);
+    northStep.position.set(0, 0.11, -loc.d / 2 - 0.65);
+    group.add(northStep);
+
+    // North center Coral-Peach Projecting Glass Bay Window (2nd floor)
+    const coralMat = new THREE.MeshStandardMaterial({ color: '#e69478', roughness: 0.58 });
+    const bayZ = -loc.d / 2 - 0.58;
+    const coralTop = new THREE.Mesh(new THREE.BoxGeometry(4.4, 0.85, 1.35), coralMat);
+    coralTop.position.set(0, plinthH + headBodyH - 0.35, bayZ);
+    coralTop.castShadow = true;
+    group.add(coralTop);
+    const coralBot = new THREE.Mesh(new THREE.BoxGeometry(4.4, 0.36, 1.35), coralMat);
+    coralBot.position.set(0, plinthH + floorH + 0.18, bayZ);
+    coralBot.castShadow = true;
+    group.add(coralBot);
+    const bayGlass = new THREE.Mesh(new THREE.BoxGeometry(4.1, 2.02, 1.18), mintWinMat);
+    bayGlass.position.set(0, plinthH + floorH + 1.38, bayZ + 0.04);
+    group.add(bayGlass);
+    const bayHBar = new THREE.Mesh(new THREE.BoxGeometry(4.2, 0.09, 1.24), frameWhiteMat);
+    bayHBar.position.set(0, plinthH + floorH + 1.65, bayZ + 0.04);
+    group.add(bayHBar);
+    for (const bx of [-2.04, -0.68, 0.68, 2.04]) {
+      const bayVBar = new THREE.Mesh(new THREE.BoxGeometry(0.09, 2.04, 1.24), frameWhiteMat);
+      bayVBar.position.set(bx, plinthH + floorH + 1.38, bayZ + 0.04);
+      group.add(bayVBar);
+    }
+
+    // East (+X) windows of Head Block
+    for (const wz of [headZ - 2.65, headZ + 2.65]) {
+      const eWin1 = new THREE.Mesh(new THREE.BoxGeometry(0.14, 1.8, 2.4), grilleMat);
+      eWin1.position.set(loc.w / 2 + 0.04, plinthH + 1.68, wz);
+      group.add(eWin1);
+      const eWin2 = new THREE.Mesh(new THREE.BoxGeometry(0.14, 2.0, 2.4), mintWinMat);
+      eWin2.position.set(loc.w / 2 + 0.04, plinthH + floorH + 1.55, wz);
+      group.add(eWin2);
+    }
+
+    // Head Block Slanted Overhanging Mono-Pitch Roof (high West -X, sloping down East +X, wide vented soffit & black struts)
+    const hRx1 = -loc.w / 2 - 1.65;
+    const hRx2 = loc.w / 2 + 1.2;
+    const hRyHigh = 2.85;
+    const hRyLow = 0.65;
+
+    const headClereShape = new THREE.Shape();
+    headClereShape.moveTo(-loc.w / 2, 0);
+    headClereShape.lineTo(loc.w / 2, 0);
+    headClereShape.lineTo(loc.w / 2, hRyLow + 0.15);
+    headClereShape.lineTo(-loc.w / 2, hRyHigh - 0.18);
+    headClereShape.closePath();
+    const headClereGeo = new THREE.ExtrudeGeometry(headClereShape, {
+      depth: headD - 0.2,
+      bevelEnabled: false,
+    });
+    headClereGeo.translate(0, 0, -(headD - 0.2) / 2);
+    const clereMat = new THREE.MeshStandardMaterial({ color: '#44352f', roughness: 0.85 });
+    const headClereMesh = new THREE.Mesh(headClereGeo, clereMat);
+    headClereMesh.position.set(0, plinthH + headBodyH, headZ);
+    headClereMesh.castShadow = true;
+    group.add(headClereMesh);
+
+    const makeHeadRoofLayer = (
+      yOffBot: number,
+      yOffTop: number,
+      extD: number,
+      xInset: number,
+      mat: THREE.Material
+    ) => {
+      const s = new THREE.Shape();
+      s.moveTo(hRx1 + xInset, hRyHigh + yOffBot);
+      s.lineTo(hRx2 - xInset, hRyLow + yOffBot);
+      s.lineTo(hRx2 - xInset, hRyLow + yOffTop);
+      s.lineTo(hRx1 + xInset, hRyHigh + yOffTop);
+      s.closePath();
+      const geo = new THREE.ExtrudeGeometry(s, { depth: extD, bevelEnabled: false });
+      geo.translate(0, 0, -extD / 2);
+      const mesh = new THREE.Mesh(geo, mat);
+      mesh.position.set(0, plinthH + headBodyH, headZ);
+      mesh.castShadow = true;
+      mesh.receiveShadow = true;
+      return mesh;
+    };
+
+    const ventedSoffitMat = new THREE.MeshStandardMaterial({
+      map: ctx.textures.ventedSoffitTex,
+      roughness: 0.72,
+    });
+    group.add(makeHeadRoofLayer(0, 0.24, headD + 2.8, 0.08, ventedSoffitMat));
+    group.add(makeHeadRoofLayer(0.24, 0.52, headD + 3.05, 0, redFasciaMat));
+    group.add(makeHeadRoofLayer(0.52, 0.62, headD + 2.76, 0.12, metalDeckMat));
+
+    // Black diagonal steel struts under West (-X) and North (-Z) wide roof overhang (matching Photo 1)
+    const strutMat = new THREE.MeshStandardMaterial({ color: '#1e293b', roughness: 0.45, metalness: 0.7 });
+    for (const sz of [headZ - 4.2, headZ - 1.4, headZ + 1.4, headZ + 4.2]) {
+      const strut = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 1.85, 6), strutMat);
+      strut.position.set(-loc.w / 2 - 0.65, plinthH + headBodyH + 2.05, sz);
+      strut.rotation.z = -0.78;
+      group.add(strut);
+    }
+    for (const sx of [-6.5, -3.5, 3.5, 6.5]) {
+      const slopeFrac = (sx - hRx1) / (hRx2 - hRx1);
+      const localRoofY = THREE.MathUtils.lerp(hRyHigh, hRyLow, slopeFrac);
+      const strut = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 1.65, 6), strutMat);
+      strut.position.set(sx, plinthH + headBodyH + localRoofY - 0.58, -loc.d / 2 - 0.62);
+      strut.rotation.x = 0.75;
+      group.add(strut);
+    }
+
+    // Solar panel arrays on North Head Block mono-pitch roof (2 columns x 3 rows matching aerial photo)
+    const solarPanelMat10 = new THREE.MeshStandardMaterial({
+      map: ctx.textures.solarTex,
+      roughness: 0.22,
+      metalness: 0.65,
+    });
+    const headSlopeAng = Math.atan2(hRyLow - hRyHigh, (hRx2 - 0.12) - (hRx1 + 0.12));
+    for (const sx of [-4.2, 3.2]) {
+      const t = (sx - (hRx1 + 0.12)) / ((hRx2 - 0.12) - (hRx1 + 0.12));
+      const sy = plinthH + headBodyH + THREE.MathUtils.lerp(hRyHigh, hRyLow, t) + 0.62 + 0.1;
+      for (let row = 0; row < 3; row++) {
+        const sz = headZ - 3.6 + row * 3.6;
+        const panel = new THREE.Mesh(new THREE.BoxGeometry(5.6, 0.12, 3.15), solarPanelMat10);
+        panel.position.set(sx, sy, sz);
+        panel.rotation.z = headSlopeAng;
+        panel.castShadow = true;
+        group.add(panel);
+      }
+    }
+
+    // =========================================================================
+    // SECTION B: SOUTH 2-STORY STEEL-TRUSS WORKSHOP WING (z = -3.5 .. +14.5)
+    // =========================================================================
+    const wingD = 18.0;
+    const wingW = 19.4;
+    const wingX = 0.3; // Subtle setback on West face relative to Head Block (matching Photo 2)
+    const wingZ = headZ + headD / 2 + wingD / 2; // +5.5 (spans -3.5 .. +14.5)
+    const wingF1H = 3.05;
+    const wingF2H = 2.05;
+    const wingBodyH = wingF1H + wingF2H; // 5.1
+
+    const wingBody = new THREE.Mesh(new THREE.BoxGeometry(wingW, wingBodyH, wingD), wallMat);
+    wingBody.position.set(wingX, plinthH + wingBodyH / 2, wingZ);
+    wingBody.castShadow = true;
+    wingBody.receiveShadow = true;
+    group.add(wingBody);
+
+    // Light-grey horizontal concrete mid-beam & top beam along workshop wing
+    const wingMidBeam = new THREE.Mesh(
+      new THREE.BoxGeometry(wingW + 0.3, 0.32, wingD + 0.15),
+      greyBeamMat
+    );
+    wingMidBeam.position.set(wingX, plinthH + wingF1H, wingZ);
+    group.add(wingMidBeam);
+
+    // Green-painted concrete dado trim along bottom of South bays
+    const dadoGreenMat = new THREE.MeshStandardMaterial({ color: '#3b7a46', roughness: 0.8 });
+    const dadoStrip = new THREE.Mesh(new THREE.BoxGeometry(wingW + 0.16, 0.55, 7.6), dadoGreenMat);
+    dadoStrip.position.set(wingX, plinthH + 0.275, wingZ + 5.2);
+    group.add(dadoStrip);
+
+    // 6 Grey concrete structural pilasters dividing the 18m wing into 5 regular 3.6m bays
+    const bayZs = [-3.35, 0.2, 3.75, 7.3, 10.85, 14.35];
+    const westWallX = wingX - wingW / 2; // -9.4
+    const eastWallX = wingX + wingW / 2; // +10.0
+    for (const pz of bayZs) {
+      for (const px of [westWallX - 0.08, eastWallX + 0.08]) {
+        const pilaster = new THREE.Mesh(new THREE.BoxGeometry(0.36, wingBodyH + 0.1, 0.38), greyBeamMat);
+        pilaster.position.set(px, plinthH + wingBodyH / 2, pz);
+        pilaster.castShadow = true;
+        group.add(pilaster);
+      }
+    }
+
+    // Clerestory 2nd-floor window ribbon across bays (beige/cream-tinted curtains)
+    const clereWinMat = new THREE.MeshStandardMaterial({
+      color: '#9e9788',
+      emissive: new THREE.Color('#ffd275'),
+      emissiveIntensity: 0,
+      roughness: 0.22,
+      metalness: 0.32,
+    });
+    ctx.windowMaterials.push(clereWinMat);
+
+    const breezeMat = new THREE.MeshStandardMaterial({
+      map: ctx.textures.breezeBlockTex,
+      roughness: 0.85,
+    });
+
+    const bayCenters = [-1.57, 1.97, 5.52, 9.07, 12.6];
+    bayCenters.forEach((bz, idx) => {
+      // 2nd-floor clerestory window on West & East (skip West Bay 2 where signboard mounts)
+      if (idx !== 2) {
+        const wClere = new THREE.Mesh(new THREE.BoxGeometry(0.14, 1.38, 2.95), clereWinMat);
+        wClere.position.set(westWallX - 0.04, plinthH + wingF1H + 1.05, bz);
+        group.add(wClere);
+      }
+      const eClere = new THREE.Mesh(new THREE.BoxGeometry(0.14, 1.38, 2.95), clereWinMat);
+      eClere.position.set(eastWallX + 0.04, plinthH + wingF1H + 1.05, bz);
+      group.add(eClere);
+
+      // Ground floor West (-X) bays matching Photo 2
+      if (idx <= 1) {
+        // Horizontal strip windows with vertical security bars
+        const gStrip = new THREE.Mesh(new THREE.BoxGeometry(0.14, 1.38, 2.95), grilleMat);
+        gStrip.position.set(westWallX - 0.04, plinthH + 1.72, bz);
+        group.add(gStrip);
+      } else if (idx === 2) {
+        // Center Workshop Entrance: Terracotta/orange double door + small overhanging steel canopy
+        const doorMat = new THREE.MeshStandardMaterial({ color: '#d97a4a', roughness: 0.52 });
+        const door = new THREE.Mesh(new THREE.BoxGeometry(0.18, 2.45, 2.05), doorMat);
+        door.position.set(westWallX - 0.03, plinthH + 1.225, bz);
+        group.add(door);
+
+        const doorCanopy = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.1, 2.75), strutMat);
+        doorCanopy.position.set(westWallX - 0.56, plinthH + 2.68, bz);
+        doorCanopy.rotation.z = 0.12;
+        doorCanopy.castShadow = true;
+        group.add(doorCanopy);
+
+        // Prominent Black & Gold Signboard ("ก่อสร้าง - โยธา / CONSTRUCTION & CIVIL") above door
+        const signBack = new THREE.Mesh(
+          new THREE.BoxGeometry(0.12, 1.25, 3.05),
+          new THREE.MeshStandardMaterial({ color: '#18181b', roughness: 0.45 })
+        );
+        signBack.position.set(westWallX - 0.14, plinthH + wingF1H + 0.95, bz);
+        signBack.castShadow = true;
+        group.add(signBack);
+
+        const csSignMat = new THREE.MeshStandardMaterial({
+          map: ctx.textures.constructionSignTex,
+          emissiveMap: ctx.textures.constructionSignTex,
+          emissive: new THREE.Color('#fde68a'),
+          emissiveIntensity: 0.12,
+          roughness: 0.35,
+        });
+        ctx.shrineGlowMaterials.push(csSignMat);
+        const signFace = new THREE.Mesh(new THREE.PlaneGeometry(2.96, 1.18), csSignMat);
+        signFace.rotation.y = -Math.PI / 2;
+        signFace.position.set(westWallX - 0.21, plinthH + wingF1H + 0.95, bz);
+        group.add(signFace);
+      } else {
+        // Breeze-block ventilation walls in South bays 4 & 5
+        const bbWall = new THREE.Mesh(new THREE.BoxGeometry(0.14, 1.85, 2.95), breezeMat);
+        bbWall.position.set(westWallX - 0.04, plinthH + 1.75, bz);
+        group.add(bbWall);
+      }
+
+      // East (+X) ground-floor breeze-block & grille mix
+      const eGround = new THREE.Mesh(
+        new THREE.BoxGeometry(0.14, 1.75, 2.95),
+        idx >= 3 ? breezeMat : grilleMat
+      );
+      eGround.position.set(eastWallX + 0.04, plinthH + 1.72, bz);
+      group.add(eGround);
+    });
+
+    // AC condensers along Workshop Wing West wall (matching Photo 2)
+    addAcUnit(westWallX - 0.22, plinthH + 2.48, -1.6, -1);
+    addAcUnit(westWallX - 0.22, plinthH + 2.48, 2.8, -1);
+    addAcUnit(westWallX - 0.22, plinthH + 2.48, 3.7, -1);
+    addAcUnit(westWallX - 0.22, plinthH + 2.48, 7.6, -1);
+
+    // 3 Student Table-and-Bench Sets along the Workshop Apron (matching Photo 2)
+    const benchWoodMat = new THREE.MeshStandardMaterial({ color: '#9c7853', roughness: 0.78 });
+    const benchLegMat = new THREE.MeshStandardMaterial({ color: '#334155', roughness: 0.55, metalness: 0.5 });
+    for (const tz of [-1.8, 0.2, 2.2]) {
+      const tblTop = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.08, 1.45), benchWoodMat);
+      tblTop.position.set(westWallX - 0.85, plinthH + 0.72, tz);
+      tblTop.castShadow = true;
+      group.add(tblTop);
+      const seatTop = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.07, 1.45), benchWoodMat);
+      seatTop.position.set(westWallX - 1.35, plinthH + 0.44, tz);
+      seatTop.castShadow = true;
+      group.add(seatTop);
+      for (const lz of [-0.58, 0.58]) {
+        const leg = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.68, 0.06), benchLegMat);
+        leg.position.set(westWallX - 1.05, plinthH + 0.34, tz + lz);
+        group.add(leg);
+      }
+    }
+
+    // South (+Z) end wall windows
+    for (const sx of [-4.8, 0, 5.2]) {
+      const sWin = new THREE.Mesh(new THREE.BoxGeometry(3.2, 1.65, 0.14), breezeMat);
+      sWin.position.set(wingX + sx, plinthH + 1.65, wingZ + wingD / 2 + 0.04);
+      group.add(sWin);
+    }
+
+    // Cantilevered Steel-Truss Workshop Roof (dark slate-blue underside + silver deck + red fascia)
+    const wLeftX = westWallX - 2.45; // -11.85 (wide overhang out toward campus street!)
+    const wRidgeX = wingX + 0.5;
+    const wRightX = eastWallX + 0.95; // +10.95
+    const wEaveY = plinthH + wingBodyH - 0.18; // ~5.34
+    const wRidgeY = plinthH + wingBodyH + 1.35; // ~6.87
+
+    // Dark gable end fill under pitched roof
+    const wGableShape = new THREE.Shape();
+    wGableShape.moveTo(westWallX, wingBodyH);
+    wGableShape.lineTo(wRidgeX, wingBodyH + 1.35);
+    wGableShape.lineTo(eastWallX, wingBodyH);
+    wGableShape.closePath();
+    const wGableGeo = new THREE.ExtrudeGeometry(wGableShape, {
+      depth: wingD - 0.2,
+      bevelEnabled: false,
+    });
+    wGableGeo.translate(0, 0, -(wingD - 0.2) / 2);
+    const wGableMesh = new THREE.Mesh(wGableGeo, clereMat);
+    wGableMesh.position.set(0, plinthH, wingZ);
+    group.add(wGableMesh);
+
+    const makeWingRoofLayer = (
+      yOffBot: number,
+      yOffTop: number,
+      extD: number,
+      xPad: number,
+      mat: THREE.Material
+    ) => {
+      const s = new THREE.Shape();
+      s.moveTo(wLeftX - xPad, wEaveY + yOffBot);
+      s.lineTo(wRidgeX, wRidgeY + yOffBot);
+      s.lineTo(wRightX + xPad, wEaveY + 0.25 + yOffBot);
+      s.lineTo(wRightX + xPad, wEaveY + 0.25 + yOffTop);
+      s.lineTo(wRidgeX, wRidgeY + yOffTop);
+      s.lineTo(wLeftX - xPad, wEaveY + yOffTop);
+      s.closePath();
+      const geo = new THREE.ExtrudeGeometry(s, { depth: extD, bevelEnabled: false });
+      geo.translate(0, 0, -extD / 2);
+      const mesh = new THREE.Mesh(geo, mat);
+      mesh.position.set(0, 0, wingZ + 0.15);
+      mesh.castShadow = true;
+      mesh.receiveShadow = true;
+      return mesh;
+    };
+
+    const darkUndersideMat = new THREE.MeshStandardMaterial({
+      color: '#253344',
+      roughness: 0.65,
+      metalness: 0.25,
+    });
+    group.add(makeWingRoofLayer(-0.08, 0.08, wingD + 0.9, 0, darkUndersideMat));
+    group.add(makeWingRoofLayer(0.08, 0.28, wingD + 1.1, 0.1, redFasciaMat));
+    group.add(makeWingRoofLayer(0.28, 0.36, wingD + 0.86, 0, metalDeckMat));
+
+    // Solar panel arrays on East slope of Building 10 South Workshop Wing (2 columns x 5 rows matching aerial photo)
+    const wingEastDx = wRightX - wRidgeX;
+    const wingEastDy = (wEaveY + 0.25 + 0.36) - (wRidgeY + 0.36);
+    const wingEastAng = Math.atan2(wingEastDy, wingEastDx);
+    for (const sx of [3.55, 7.55]) {
+      const t = (sx - wRidgeX) / wingEastDx;
+      const sy = wRidgeY + 0.36 + t * wingEastDy + 0.1;
+      for (let row = 0; row < 5; row++) {
+        const sz = wingZ - 6.8 + row * 3.4;
+        const panel = new THREE.Mesh(new THREE.BoxGeometry(3.45, 0.12, 3.0), solarPanelMat10);
+        panel.position.set(sx, sy, sz);
+        panel.rotation.z = wingEastAng;
+        panel.castShadow = true;
+        group.add(panel);
+      }
+    }
+
+    // 6 Exposed Triangular Steel Space-Frame Trusses under the West Cantilever (matching Photo 2)
+    const trussSteelMat = new THREE.MeshStandardMaterial({
+      color: '#6b7280',
+      roughness: 0.45,
+      metalness: 0.65,
+    });
+    const trussSpan = westWallX - wLeftX; // ~2.45m cantilever
+    const slopeAngle = Math.atan2(wRidgeY - wEaveY, wRidgeX - wLeftX);
+    const trussRise = Math.tan(slopeAngle) * trussSpan;
+
+    for (const tz of bayZs) {
+      const trussGroup = new THREE.Group();
+      trussGroup.position.set(0, 0, tz);
+
+      // Horizontal bottom tie chord
+      const botChord = new THREE.Mesh(new THREE.BoxGeometry(trussSpan, 0.08, 0.08), trussSteelMat);
+      botChord.position.set((westWallX + wLeftX) / 2, wEaveY - 0.18, 0);
+      trussGroup.add(botChord);
+
+      // Vertical inner post along pilaster
+      const vPost = new THREE.Mesh(new THREE.BoxGeometry(0.08, trussRise + 0.2, 0.08), trussSteelMat);
+      vPost.position.set(westWallX - 0.06, wEaveY - 0.18 + (trussRise + 0.2) / 2, 0);
+      trussGroup.add(vPost);
+
+      // Diagonal web members
+      for (const [dx, dLen, dAng] of [
+        [wLeftX + trussSpan * 0.32, 0.68, 0.55],
+        [wLeftX + trussSpan * 0.66, 0.95, -0.68],
+      ] as [number, number, number][]) {
+        const diag = new THREE.Mesh(new THREE.BoxGeometry(0.055, dLen, 0.055), trussSteelMat);
+        diag.position.set(dx, wEaveY + 0.02, 0);
+        diag.rotation.z = dAng;
+        trussGroup.add(diag);
+      }
+
+      // Angled wall knee-brace strut supporting cantilever
+      const kneeBrace = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 1.35, 6), trussSteelMat);
+      kneeBrace.position.set(westWallX - 0.48, wEaveY - 0.58, 0);
+      kneeBrace.rotation.z = -0.82;
+      trussGroup.add(kneeBrace);
+
+      group.add(trussGroup);
+    }
+
+    // Longitudinal purlin truss bar linking the 6 trusses near outer eave
+    const purlinBar = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.07, wingD + 0.1), trussSteelMat);
+    purlinBar.position.set(wLeftX + 0.55, wEaveY - 0.14, wingZ);
+    group.add(purlinBar);
+
+    totalHeight = plinthH + headBodyH + hRyHigh + 0.8;
   } else if (loc.id === 15) {
     // 15. อาคาร 4 ชั้น แผนกวิชาช่างยนต์: 4-story building with wrap-around horizontal louver sunshades, South-West recruitment banner, tall brick-red corrugated metal gable roof with vertical fascia skirt, and curved steel arch truss
     const floorH = 2.85;
@@ -2201,8 +2573,8 @@ export function buildCampusBuilding(
     group.add(transBox);
 
     totalHeight = plinthH + bodyH + ridgeH + 0.6;
-  } else if ([9, 11, 13].includes(loc.id)) {
-    // 9, 11, 13. แผนกวิชาเทคนิคอุตสาหกรรม / เทคนิคการผลิต / ช่างกลโรงงาน: Wide industrial workshop hall with shallow gable roof, red fascia, North/South cream ventilation louvers, cantilevered West steel-truss awning & yellow-black hazard columns
+  } else if ([11, 13].includes(loc.id)) {
+    // 11, 13. แผนกวิชาเทคนิคการผลิต / ช่างกลโรงงาน: Wide industrial workshop hall with shallow gable roof, red fascia, North/South cream ventilation louvers, cantilevered West steel-truss awning & yellow-black hazard columns
     const plinthH = 0.4;
     const wallH = 4.95;
     const ridgeH = loc.id === 11 ? 2.45 : 2.05;
@@ -2314,21 +2686,6 @@ export function buildCampusBuilding(
       group.add(trussBeam);
     }
 
-    // Blue Signboard ("ศูนย์ทดสอบมาตรฐานฝีมือแรงงาน") at NW corner of Building 9
-    if (loc.id === 9) {
-      const wSignMat = new THREE.MeshStandardMaterial({
-        map: ctx.textures.weldingSignTex,
-        emissiveMap: ctx.textures.weldingSignTex,
-        emissive: new THREE.Color('#93c5fd'),
-        emissiveIntensity: 0.06,
-        roughness: 0.4,
-      });
-      ctx.shrineGlowMaterials.push(wSignMat);
-      const wSign = new THREE.Mesh(new THREE.BoxGeometry(0.14, 1.35, 3.6), wSignMat);
-      wSign.position.set(westColX - 0.05, plinthH + 3.05, -loc.d / 2 + 2.4);
-      group.add(wSign);
-    }
-
     // Wide Shallow Gable Roof with Extended West Canopy & Red Fascia Trim (ExtrudeGeometry along Z)
     const westOverhang = 2.35;
     const eastOverhang = 0.85;
@@ -2354,10 +2711,10 @@ export function buildCampusBuilding(
     roofShellGeo.translate(0, 0, -roofDepth / 2);
 
     const metalRoofMat = new THREE.MeshStandardMaterial({
-      color: '#cbd5e1',
+      color: loc.roofColor,
       map: ctx.textures.roofTileTex,
-      roughness: 0.42,
-      metalness: 0.45,
+      roughness: 0.46,
+      metalness: 0.24,
     });
     const roofMesh = new THREE.Mesh(roofShellGeo, metalRoofMat);
     roofMesh.position.y = plinthH + wallH;
@@ -2386,10 +2743,321 @@ export function buildCampusBuilding(
     group.add(westFascia);
 
     if (loc.hasSolar) {
-      addSolarPanels(group, loc.w, loc.d, plinthH + wallH, ridgeH, ctx.textures.solarTex);
+      if (loc.id === 11) {
+        // Building 11 aerial solar layout: 2 columns on the East slope
+        const panelMat11 = new THREE.MeshStandardMaterial({
+          map: ctx.textures.solarTex,
+          roughness: 0.22,
+          metalness: 0.65,
+        });
+        const eastDy = (rightEaveY + 0.26) - (ridgeH + 0.26);
+        const eastAng = Math.atan2(eastDy, rightX);
+        for (const sx of [3.25, 7.25]) {
+          const t = sx / rightX;
+          const sy = plinthH + wallH + ridgeH + 0.26 + t * eastDy + 0.1;
+          for (let row = 0; row < 5; row++) {
+            const sz = -8.6 + row * 4.1;
+            const panel = new THREE.Mesh(new THREE.BoxGeometry(3.45, 0.12, 3.6), panelMat11);
+            panel.position.set(sx, sy, sz);
+            panel.rotation.z = eastAng;
+            panel.castShadow = true;
+            group.add(panel);
+          }
+        }
+      } else {
+        addSolarPanels(group, loc.w, loc.d, plinthH + wallH, ridgeH, ctx.textures.solarTex);
+      }
     }
 
     totalHeight = plinthH + wallH + ridgeH + 0.8;
+  } else if (loc.id === 9) {
+    // 9. แผนกวิชาเทคนิคอุตสาหกรรม: 1-story cream-white workshop with grey-base pilasters, ornamental circular-ring grilles,
+    //    upper dark-blue clerestory windows, cantilevered beige/yellow triangular steel-truss awning, SW corner rack & red-white curb
+    const plinthH = 0.26;
+    const wallH = 3.95;
+    const bodyW = loc.w - 2.0; // 12.0
+    const bodyX = 0.5; // West wall at -5.5 (world x = 5.0), East wall at +6.5
+    const westWallX = bodyX - bodyW / 2; // -5.5
+    const eastWallX = bodyX + bodyW / 2; // +6.5
+
+    const creamWallMat = new THREE.MeshStandardMaterial({ color: '#f3efe6', roughness: 0.78 });
+    const greyBaseMat = new THREE.MeshStandardMaterial({ color: '#6b7280', roughness: 0.82 });
+    const apronMat = new THREE.MeshStandardMaterial({ color: '#c4bfb4', roughness: 0.88 });
+    const curbRedMat = new THREE.MeshStandardMaterial({ color: '#dc2626', roughness: 0.75 });
+    const curbWhiteMat = new THREE.MeshStandardMaterial({ color: '#f8fafc', roughness: 0.75 });
+
+    // Concrete workshop slab + West walkway apron
+    const plinth = new THREE.Mesh(new THREE.BoxGeometry(bodyW + 0.6, plinthH, loc.d + 0.4), plinthMat);
+    plinth.position.set(bodyX, plinthH / 2, 0);
+    plinth.castShadow = true;
+    plinth.receiveShadow = true;
+    group.add(plinth);
+
+    const westApron = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.1, loc.d + 0.4), apronMat);
+    westApron.position.set(westWallX - 1.3, 0.05, 0);
+    westApron.receiveShadow = true;
+    group.add(westApron);
+
+    // SW Corner raised sidewalk pad & red-and-white painted street curb curving into the 9-12 road
+    const swPadW = 2.8;
+    const swPadD = 3.0;
+    const swPad = new THREE.Mesh(new THREE.BoxGeometry(swPadW, 0.22, swPadD), apronMat);
+    swPad.position.set(westWallX - 1.1, 0.11, loc.d / 2 - swPadD / 2);
+    swPad.receiveShadow = true;
+    group.add(swPad);
+
+    for (let i = 0; i < 4; i++) {
+      const segD = swPadD / 4;
+      const wC = new THREE.Mesh(
+        new THREE.BoxGeometry(0.22, 0.2, segD - 0.04),
+        i % 2 === 0 ? curbRedMat : curbWhiteMat
+      );
+      wC.position.set(westWallX - 2.52, 0.1, loc.d / 2 - swPadD + (i + 0.5) * segD);
+      group.add(wC);
+    }
+    for (let i = 0; i < 6; i++) {
+      const segW = 4.2 / 6;
+      const sC = new THREE.Mesh(
+        new THREE.BoxGeometry(segW - 0.04, 0.2, 0.22),
+        i % 2 === 0 ? curbWhiteMat : curbRedMat
+      );
+      sC.position.set(westWallX - 2.4 + (i + 0.5) * segW, 0.1, loc.d / 2 + 0.06);
+      group.add(sC);
+    }
+
+    // Main 1-story cream-white body
+    const body = new THREE.Mesh(new THREE.BoxGeometry(bodyW, wallH, loc.d), creamWallMat);
+    body.position.set(bodyX, plinthH + wallH / 2, 0);
+    body.castShadow = true;
+    body.receiveShadow = true;
+    group.add(body);
+
+    // Ornamental circular-ring grille lower windows + dark-blue upper clerestory windows
+    const ornateGrilleMat = new THREE.MeshStandardMaterial({
+      map: ctx.textures.ornateCircleGrilleTex,
+      emissiveMap: ctx.textures.ornateCircleGrilleTex,
+      emissive: new THREE.Color('#ffd275'),
+      emissiveIntensity: 0.05,
+      roughness: 0.32,
+      metalness: 0.3,
+    });
+    ctx.windowMaterials.push(ornateGrilleMat);
+
+    const clereMat = new THREE.MeshStandardMaterial({
+      map: ctx.textures.blueCurtainGlassTex,
+      emissiveMap: ctx.textures.blueCurtainGlassTex,
+      emissive: new THREE.Color('#93c5fd'),
+      emissiveIntensity: 0.04,
+      roughness: 0.22,
+      metalness: 0.35,
+    });
+    ctx.windowMaterials.push(clereMat);
+
+    const bayCount = 8;
+    const baySpan = (loc.d - 0.8) / bayCount;
+    for (let i = 0; i <= bayCount; i++) {
+      const pz = -loc.d / 2 + 0.4 + i * baySpan;
+      // Pilasters with charcoal-grey painted lower bases along West & East
+      for (const px of [westWallX - 0.06, eastWallX + 0.06]) {
+        const pilBase = new THREE.Mesh(new THREE.BoxGeometry(0.36, 1.18, 0.38), greyBaseMat);
+        pilBase.position.set(px, plinthH + 0.59, pz);
+        pilBase.castShadow = true;
+        group.add(pilBase);
+
+        const pilTop = new THREE.Mesh(new THREE.BoxGeometry(0.32, wallH - 1.18, 0.34), creamWallMat);
+        pilTop.position.set(px, plinthH + 1.18 + (wallH - 1.18) / 2, pz);
+        pilTop.castShadow = true;
+        group.add(pilTop);
+      }
+
+      if (i < bayCount) {
+        const bz = pz + baySpan / 2;
+        for (const [wx, rot] of [
+          [westWallX - 0.03, 0],
+          [eastWallX + 0.03, 0],
+        ] as [number, number][]) {
+          void rot;
+          const lowGrille = new THREE.Mesh(new THREE.BoxGeometry(0.14, 1.24, baySpan - 0.62), ornateGrilleMat);
+          lowGrille.position.set(wx, plinthH + 1.56, bz);
+          group.add(lowGrille);
+
+          const upClere = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.92, baySpan - 0.62), clereMat);
+          upClere.position.set(wx, plinthH + 3.06, bz);
+          group.add(upClere);
+        }
+      }
+    }
+
+    // North (-Z) & South (+Z) end walls: upper clerestory + lower grille windows
+    const breezeMat = new THREE.MeshStandardMaterial({
+      map: ctx.textures.breezeBlockTex,
+      roughness: 0.85,
+    });
+    for (const sz of [-1, 1]) {
+      for (const bx of [-2.8, 0.6, 3.8]) {
+        const endGrille = new THREE.Mesh(new THREE.BoxGeometry(2.4, 1.15, 0.14), breezeMat);
+        endGrille.position.set(bx, plinthH + 1.65, sz * (loc.d / 2 + 0.03));
+        group.add(endGrille);
+
+        const endClere = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.85, 0.14), clereMat);
+        endClere.position.set(bx, plinthH + 3.05, sz * (loc.d / 2 + 0.03));
+        group.add(endClere);
+      }
+    }
+
+    // SW Corner 3-Tier Stepped Steel Rack + Leaning Glass Sheets (matching photo)
+    const rackSteelMat = new THREE.MeshStandardMaterial({ color: '#64748b', roughness: 0.45, metalness: 0.65 });
+    const rackZ = loc.d / 2 - 1.15;
+    for (let tier = 0; tier < 3; tier++) {
+      const stepShelf = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.06, 1.8), rackSteelMat);
+      stepShelf.position.set(westWallX - 1.55 + tier * 0.48, 0.48 + tier * 0.38, rackZ);
+      stepShelf.castShadow = true;
+      group.add(stepShelf);
+    }
+    for (const rz of [rackZ - 0.82, rackZ + 0.82]) {
+      const rFrame = new THREE.Mesh(new THREE.BoxGeometry(1.55, 1.1, 0.05), rackSteelMat);
+      rFrame.position.set(westWallX - 1.05, 0.78, rz);
+      group.add(rFrame);
+    }
+
+    // Blue Signboard ("ศูนย์ทดสอบมาตรฐานฝีมือแรงงาน") near NW corner
+    const wSignMat = new THREE.MeshStandardMaterial({
+      map: ctx.textures.weldingSignTex,
+      emissiveMap: ctx.textures.weldingSignTex,
+      emissive: new THREE.Color('#93c5fd'),
+      emissiveIntensity: 0.06,
+      roughness: 0.4,
+    });
+    ctx.shrineGlowMaterials.push(wSignMat);
+    const wSign = new THREE.Mesh(new THREE.BoxGeometry(0.12, 1.1, 3.0), wSignMat);
+    wSign.position.set(westWallX - 0.18, plinthH + 2.45, -loc.d / 2 + 2.4);
+    group.add(wSign);
+
+    // Cantilevered Sloping Corrugated Roof + Exposed Beige/Yellow Triangular Steel Trusses
+    const westEaveX = westWallX - 2.9; // -8.4 (projects cleanly past Building 12's Floor 2 slab, matching photo!)
+    const eastEaveX = eastWallX + 0.75; // +7.25
+    const ridgeX = bodyX + 0.6;
+    const roofBaseY = plinthH + wallH; // 4.21
+    const westEaveY = -0.58;
+    const ridgeY = 0.72;
+    const eastEaveY = -0.15;
+
+    const rShape = new THREE.Shape();
+    rShape.moveTo(westEaveX, westEaveY);
+    rShape.lineTo(ridgeX, ridgeY);
+    rShape.lineTo(eastEaveX, eastEaveY);
+    rShape.lineTo(eastEaveX, eastEaveY + 0.18);
+    rShape.lineTo(ridgeX, ridgeY + 0.18);
+    rShape.lineTo(westEaveX, westEaveY + 0.18);
+    rShape.closePath();
+
+    const rDepth = loc.d + 0.3;
+    const rGeo = new THREE.ExtrudeGeometry(rShape, { depth: rDepth, bevelEnabled: false });
+    rGeo.translate(0, 0, -rDepth / 2);
+
+    const darkCorrugatedMat = new THREE.MeshStandardMaterial({
+      color: loc.roofColor,
+      map: ctx.textures.roofTileTex,
+      roughness: 0.46,
+      metalness: 0.24,
+    });
+    const rMesh = new THREE.Mesh(rGeo, darkCorrugatedMat);
+    rMesh.position.y = roofBaseY;
+    rMesh.castShadow = true;
+    rMesh.receiveShadow = true;
+    group.add(rMesh);
+
+    // Solar panel arrays matching aerial photo: 1 column on upper West slope + 2 columns along East slope
+    if (loc.hasSolar) {
+      const panelMat9 = new THREE.MeshStandardMaterial({
+        map: ctx.textures.solarTex,
+        roughness: 0.22,
+        metalness: 0.65,
+      });
+      const westSlopeDx = ridgeX - westEaveX;
+      const westSlopeDy = ridgeY - westEaveY;
+      const westSlopeAng = Math.atan2(westSlopeDy, westSlopeDx);
+      const eastSlopeDx = eastEaveX - ridgeX;
+      const eastSlopeDy = eastEaveY - ridgeY;
+      const eastSlopeAng = Math.atan2(eastSlopeDy, eastSlopeDx);
+
+      // West slope upper half (1 column x 4 panels)
+      const wx = -3.35;
+      const wt = (wx - westEaveX) / westSlopeDx;
+      const wy = roofBaseY + westEaveY + 0.18 + wt * westSlopeDy + 0.1;
+      for (let row = 0; row < 4; row++) {
+        const wz = -14.2 + row * 4.2;
+        const panel = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.12, 3.75), panelMat9);
+        panel.position.set(wx, wy, wz);
+        panel.rotation.z = westSlopeAng;
+        panel.castShadow = true;
+        group.add(panel);
+      }
+
+      // East slope (2 columns x 6 panels)
+      for (const ex of [2.65, 5.25]) {
+        const et = (ex - ridgeX) / eastSlopeDx;
+        const ey = roofBaseY + ridgeY + 0.18 + et * eastSlopeDy + 0.1;
+        for (let row = 0; row < 6; row++) {
+          const ez = -14.4 + row * 4.55;
+          const panel = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.12, 4.05), panelMat9);
+          panel.position.set(ex, ey, ez);
+          panel.rotation.z = eastSlopeAng;
+          panel.castShadow = true;
+          group.add(panel);
+        }
+      }
+    }
+
+    // Exposed Beige/Yellow Triangular Steel Space-Frame Trusses under the 2.9m West Cantilever
+    const trussOchreMat = new THREE.MeshStandardMaterial({
+      color: '#b8a06a',
+      roughness: 0.48,
+      metalness: 0.55,
+    });
+    const trussSpan = westWallX - westEaveX; // 2.9
+    const trussSlope = (ridgeY - westEaveY) / (ridgeX - westEaveX);
+    const trussInnerTopY = westEaveY + trussSlope * trussSpan;
+
+    for (let i = 0; i <= bayCount; i++) {
+      const tz = -loc.d / 2 + 0.4 + i * baySpan;
+      const tGrp = new THREE.Group();
+      tGrp.position.set(0, roofBaseY, tz);
+
+      // Horizontal bottom tie chord
+      const botChord = new THREE.Mesh(new THREE.BoxGeometry(trussSpan, 0.08, 0.08), trussOchreMat);
+      botChord.position.set(westEaveX + trussSpan / 2, westEaveY - 0.12, 0);
+      tGrp.add(botChord);
+
+      // Vertical post against pilaster
+      const vH = trussInnerTopY - (westEaveY - 0.12);
+      const vPost = new THREE.Mesh(new THREE.BoxGeometry(0.08, vH, 0.08), trussOchreMat);
+      vPost.position.set(westWallX - 0.05, westEaveY - 0.12 + vH / 2, 0);
+      tGrp.add(vPost);
+
+      // Diagonal web members forming crisp triangular trusses
+      for (const [dx, dLen, dAng] of [
+        [westEaveX + trussSpan * 0.28, 0.42, 0.65],
+        [westEaveX + trussSpan * 0.52, 0.56, -0.68],
+        [westEaveX + trussSpan * 0.78, 0.72, 0.62],
+      ] as [number, number, number][]) {
+        const diag = new THREE.Mesh(new THREE.BoxGeometry(0.055, dLen, 0.055), trussOchreMat);
+        diag.position.set(dx, westEaveY + 0.06, 0);
+        diag.rotation.z = dAng;
+        tGrp.add(diag);
+      }
+
+      group.add(tGrp);
+    }
+
+    // Longitudinal purlin tie bars beneath the West steel-truss overhang
+    for (const px of [westEaveX + 0.55, westWallX - 0.95]) {
+      const purlin = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.06, rDepth - 0.2), trussOchreMat);
+      purlin.position.set(px, roofBaseY + westEaveY - 0.06, 0);
+      group.add(purlin);
+    }
+
+    totalHeight = roofBaseY + ridgeY + 0.7;
   } else if (loc.id === 8) {
     // 8. แผนกวิชาช่างไฟฟ้า (ส่วนเหนือ): 4-story white academic wing with solid North concrete panel wall, NW red-brick & blue-glass stairwell tower, East/West white sun-breaker balconies & terracotta roof
     const floorH = 2.75;
@@ -2573,38 +3241,79 @@ export function buildCampusBuilding(
       }
     }
 
-    const roof = createHippedRoof(loc.w + 0.9, loc.d + 0.2, 2.25, loc.roofColor, ctx.textures.roofTileTex);
-    roof.position.y = plinthH + bodyH;
-    group.add(roof);
+    // Flat weathered concrete slab roof with raised perimeter parapet & service housings (matching aerial photo)
+    const flatRoofDeckMat4 = new THREE.MeshStandardMaterial({
+      color: '#d8d4ca',
+      map: ctx.textures.weatheredConcreteRoofTex,
+      roughness: 0.9,
+      metalness: 0.02,
+    });
+    const flatDeck4 = new THREE.Mesh(
+      new THREE.BoxGeometry(loc.w + 0.7, 0.18, loc.d + 0.1),
+      flatRoofDeckMat4
+    );
+    flatDeck4.position.set(0, plinthH + bodyH + 0.08, 0);
+    flatDeck4.receiveShadow = true;
+    group.add(flatDeck4);
 
-    totalHeight = plinthH + bodyH + 2.75;
+    const parapetH4 = 0.44;
+    for (const sx of [-1, 1]) {
+      const pSide = new THREE.Mesh(new THREE.BoxGeometry(0.28, parapetH4, loc.d + 0.4), creamSlabMat);
+      pSide.position.set(sx * ((loc.w + 0.9) / 2), plinthH + bodyH + parapetH4 / 2, 0);
+      pSide.castShadow = true;
+      group.add(pSide);
+    }
+    for (const sz of [-1, 1]) {
+      const pEnd = new THREE.Mesh(new THREE.BoxGeometry(loc.w + 1.15, parapetH4, 0.28), creamSlabMat);
+      pEnd.position.set(0, plinthH + bodyH + parapetH4 / 2, sz * ((loc.d + 0.25) / 2));
+      pEnd.castShadow = true;
+      group.add(pEnd);
+    }
+    for (const rtz of [-7.5, 6.8]) {
+      const serviceBox = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.65, 2.2), creamSlabMat);
+      serviceBox.position.set(0.6, plinthH + bodyH + 0.42, rtz);
+      serviceBox.castShadow = true;
+      group.add(serviceBox);
+    }
+
+    totalHeight = plinthH + bodyH + 0.9;
   } else if (loc.id === 12) {
-    // 12. อาคารพัสดุกลาง: 2-story dusty-pink concrete warehouse/office with continuous horizontal louver bands,
-    // cantilevered white roof fascia & South recessed open corner balconies, tall curved white barrel-vault roof
-    // with lightning masts, and West steel-truss loading shed canopy
-    const plinthH = 0.45;
-    const floorH = 3.25;
-    const bodyH = 2 * floorH;
-    const coreW = loc.w - 1.2;
-    const coreD = loc.d - 4.2;
-    const coreZ = -1.7;
+    // 12. อาคารพัสดุกลาง (3 stories spanning 5 bays, straddling the 9-12 road and adjoining Building 9):
+    //   - North Bay 0: Open drive-through road underpass at Floor 1 while Floors 2-3 & barrel roof bridge over the road to meet Building 9
+    //   - Bay 1: Open covered loading porch with recessed brown roll-up shutter, breeze-block vents, glass-block sidelights & low bins
+    //   - Bays 2 & 3: Enclosed white concrete walls with breeze blocks, side door, notice board, grille window & AC condensers
+    //   - South-West Corner Bay 4: Open covered corner porch with white concrete planter pedestals & green shrubs
+    const plinthH = 0.36;
+    const f1H = 4.05; // tall clearance for road underpass & tucking beside Building 9's awning
+    const f2H = 2.95;
+    const f3H = 2.95;
+    const mainBodyH = f1H + f2H + f3H; // 9.95
 
-    const plinth = new THREE.Mesh(new THREE.BoxGeometry(loc.w + 0.6, plinthH, loc.d + 0.6), plinthMat);
-    plinth.position.y = plinthH / 2;
-    plinth.castShadow = true;
-    plinth.receiveShadow = true;
-    group.add(plinth);
-
-    const pinkWallMat = new THREE.MeshStandardMaterial({ color: '#e29a9d', roughness: 0.86 });
-    const whiteConcMat = new THREE.MeshStandardMaterial({ color: '#ebe9e3', roughness: 0.76 });
-    const louverMat = new THREE.MeshStandardMaterial({
-      color: '#d8cfc4',
+    const whiteWallMat = new THREE.MeshStandardMaterial({ color: '#f4f3ef', roughness: 0.78 });
+    const whiteTrimMat = new THREE.MeshStandardMaterial({ color: '#eceae4', roughness: 0.74 });
+    const greyBaseMat = new THREE.MeshStandardMaterial({ color: '#6b7280', roughness: 0.8 });
+    const taupeFasciaMat = new THREE.MeshStandardMaterial({
+      color: '#a89f96',
       map: ctx.textures.louverSunshadeTex,
-      roughness: 0.48,
+      roughness: 0.55,
+      metalness: 0.25,
+    });
+    const angledLouverMat = new THREE.MeshStandardMaterial({
+      color: '#9c9288',
+      map: ctx.textures.louverSunshadeTex,
+      roughness: 0.5,
       metalness: 0.35,
     });
-    const steelDarkMat = new THREE.MeshStandardMaterial({ color: '#334155', roughness: 0.5, metalness: 0.6 });
     const railMetalMat = new THREE.MeshStandardMaterial({ color: '#94a3b8', roughness: 0.35, metalness: 0.75 });
+    const breezeMat = new THREE.MeshStandardMaterial({
+      map: ctx.textures.breezeBlockTex,
+      roughness: 0.85,
+    });
+    const glassBlockMat = new THREE.MeshStandardMaterial({
+      color: '#cbd5e1',
+      roughness: 0.25,
+      metalness: 0.15,
+    });
     const winGlassMat = new THREE.MeshStandardMaterial({
       map: ctx.textures.multiPaneWinTex,
       emissiveMap: ctx.textures.multiPaneWinTex,
@@ -2615,123 +3324,363 @@ export function buildCampusBuilding(
     });
     ctx.windowMaterials.push(winGlassMat);
 
-    // Main 2-story dusty-pink building core (recessed from South +Z end to create open 2-story veranda)
-    const core = new THREE.Mesh(new THREE.BoxGeometry(coreW, bodyH, coreD), pinkWallMat);
-    core.position.set(0, plinthH + bodyH / 2, coreZ);
-    core.castShadow = true;
-    core.receiveShadow = true;
-    group.add(core);
+    const mainD = loc.d; // 24.2
+    const mainW = loc.w - 0.4; // 13.6
+    const westWallX = -mainW / 2 + 0.25; // -6.55
+    const eastWallX = mainW / 2 - 0.25; // +6.55
+    const coreW = mainW - 2.6; // 11.0 (recessed behind outer colonnade)
+    const coreX = 0.65;
 
-    // Subtle horizontal white concrete floor band wrapping the core at 2nd floor
-    const midBand = new THREE.Mesh(new THREE.BoxGeometry(coreW + 0.25, 0.28, coreD + 0.25), whiteConcMat);
-    midBand.position.set(0, plinthH + floorH, coreZ);
-    group.add(midBand);
+    // 5 uniform-scale structural bays along Z:
+    //   colZs[0]..colZs[1] = Bay 0 (Road Underpass Tunnel)
+    //   colZs[1]..colZs[2] = Bay 1 (Open Brown Roll-Up Shutter Loading Porch)
+    //   colZs[2]..colZs[3] = Bay 2 (Enclosed Side Door + Notice Board + AC)
+    //   colZs[3]..colZs[4] = Bay 3 (Enclosed Grille Window + AC)
+    //   colZs[4]..colZs[5] = Bay 4 (Open SW Corner Entrance Porch)
+    const colZs = [-11.9, -7.5, -2.6, 2.2, 7.0, 11.7];
 
-    // Windows & rolling warehouse shutter on South (+Z) recessed core face + East (+X) face
-    const southCoreFaceZ = coreZ + coreD / 2;
-    const shutterMat = new THREE.MeshStandardMaterial({
-      map: ctx.textures.rollShutterTex,
-      roughness: 0.55,
-      metalness: 0.45,
-    });
-    const shutter = new THREE.Mesh(new THREE.BoxGeometry(3.2, 2.5, 0.14), shutterMat);
-    shutter.position.set(-2.2, plinthH + 1.25, southCoreFaceZ + 0.04);
-    group.add(shutter);
+    // Split ground plinths so Bay 0 underpass remains completely flat/open for the asphalt road!
+    const southPlinthD = mainD / 2 + 0.3 - (colZs[1] - 0.2); // 12.4 - (-7.7) = 20.1
+    const southPlinth = new THREE.Mesh(new THREE.BoxGeometry(loc.w + 0.6, plinthH, southPlinthD), plinthMat);
+    southPlinth.position.set(0, plinthH / 2, (colZs[1] - 0.2 + mainD / 2 + 0.3) / 2);
+    southPlinth.castShadow = true;
+    southPlinth.receiveShadow = true;
+    group.add(southPlinth);
 
-    for (const sx of [1.8, 4.4]) {
-      const sWin1 = new THREE.Mesh(new THREE.BoxGeometry(1.9, 1.45, 0.12), winGlassMat);
-      sWin1.position.set(sx, plinthH + floorH * 0.56, southCoreFaceZ + 0.04);
-      group.add(sWin1);
+    // North pier strip footing on the North side of the road tunnel (adjoining Building 9, clear of road asphalt)
+    const northFooting = new THREE.Mesh(new THREE.BoxGeometry(loc.w + 0.4, plinthH, 0.62), plinthMat);
+    northFooting.position.set(0, plinthH / 2, colZs[0]);
+    northFooting.castShadow = true;
+    northFooting.receiveShadow = true;
+    group.add(northFooting);
+
+    // Red-and-white street curb along West edge (from Bay 1 Southward, leaving Bay 0 road tunnel open!), return at tunnel edge, & South edge
+    const curbRedMat = new THREE.MeshStandardMaterial({ color: '#dc2626', roughness: 0.75 });
+    const curbWhiteMat = new THREE.MeshStandardMaterial({ color: '#f8fafc', roughness: 0.75 });
+    const westCurbSpan = mainD / 2 - colZs[1]; // 12.1 - (-7.5) = 19.6
+    for (let i = 0; i < 10; i++) {
+      const segLen = westCurbSpan / 10;
+      const cz = colZs[1] + (i + 0.5) * segLen;
+      const wCurb = new THREE.Mesh(
+        new THREE.BoxGeometry(0.24, 0.18, segLen - 0.04),
+        i % 2 === 0 ? curbRedMat : curbWhiteMat
+      );
+      wCurb.position.set(-mainW / 2 - 0.42, 0.09, cz);
+      group.add(wCurb);
     }
-    for (const sx of [-3.6, 0, 3.6]) {
-      const sWin2 = new THREE.Mesh(new THREE.BoxGeometry(2.4, 1.35, 0.12), winGlassMat);
-      sWin2.position.set(sx, plinthH + floorH + floorH * 0.52, southCoreFaceZ + 0.04);
-      group.add(sWin2);
-    }
+    // Curb return turning East along the South side of the road underpass mouth
     for (let i = 0; i < 4; i++) {
-      const wz = coreZ - coreD / 2 + ((i + 0.5) / 4) * (coreD - 1.6);
-      for (const f of [0, 1]) {
-        const eWin = new THREE.Mesh(new THREE.BoxGeometry(0.12, 1.35, 2.4), winGlassMat);
-        eWin.position.set(coreW / 2 + 0.04, plinthH + f * floorH + floorH * 0.54, wz);
-        group.add(eWin);
+      const segLen = 2.6 / 4;
+      const cx = -mainW / 2 - 0.3 + (i + 0.5) * segLen;
+      const tCurb = new THREE.Mesh(
+        new THREE.BoxGeometry(segLen - 0.04, 0.18, 0.22),
+        i % 2 === 0 ? curbRedMat : curbWhiteMat
+      );
+      tCurb.position.set(cx, 0.09, colZs[1] - 0.16);
+      group.add(tCurb);
+    }
+    for (let i = 0; i < 8; i++) {
+      const segLen = mainW / 8;
+      const cx = -mainW / 2 + (i + 0.5) * segLen;
+      const sCurb = new THREE.Mesh(
+        new THREE.BoxGeometry(segLen - 0.04, 0.18, 0.24),
+        i % 2 === 0 ? curbWhiteMat : curbRedMat
+      );
+      sCurb.position.set(cx, 0.09, mainD / 2 + 0.34);
+      group.add(sCurb);
+    }
+
+    // Floor 1 structural core: ONLY Bays 1..4 (colZs[1] .. +10.75) so Bay 0 is a wide-open drive-through underpass!
+    const f1CoreStartZ = colZs[1]; // -7.5
+    const f1CoreEndZ = 10.75;
+    const f1CoreD = f1CoreEndZ - f1CoreStartZ; // 18.25
+    const f1CoreZ = (f1CoreStartZ + f1CoreEndZ) / 2; // +1.625
+    const f1Core = new THREE.Mesh(new THREE.BoxGeometry(coreW, f1H, f1CoreD), whiteWallMat);
+    f1Core.position.set(coreX, plinthH + f1H / 2, f1CoreZ);
+    f1Core.castShadow = true;
+    f1Core.receiveShadow = true;
+    group.add(f1Core);
+
+    // Floors 2 & 3 upper structural core: Bridges across ALL 5 bays (colZs[0] - 0.1 .. +10.75) right over the road!
+    const upperCoreStartZ = colZs[0] - 0.1; // -12.0
+    const upperCoreD = f1CoreEndZ - upperCoreStartZ; // 22.75
+    const upperCoreZ = (upperCoreStartZ + f1CoreEndZ) / 2; // -0.625
+    const upperCore = new THREE.Mesh(new THREE.BoxGeometry(coreW, f2H + f3H, upperCoreD), whiteWallMat);
+    upperCore.position.set(coreX, plinthH + f1H + (f2H + f3H) / 2, upperCoreZ);
+    upperCore.castShadow = true;
+    upperCore.receiveShadow = true;
+    group.add(upperCore);
+
+    // Tunnel interior South wall detail (service door & breeze block facing the underpass)
+    const tunnelDoor = new THREE.Mesh(
+      new THREE.BoxGeometry(1.15, 2.2, 0.14),
+      new THREE.MeshStandardMaterial({ color: '#785138', roughness: 0.72 })
+    );
+    tunnelDoor.position.set(coreX - 1.8, plinthH + 1.1, f1CoreStartZ - 0.04);
+    group.add(tunnelDoor);
+    const tunnelBb = new THREE.Mesh(new THREE.BoxGeometry(2.6, 1.0, 0.12), breezeMat);
+    tunnelBb.position.set(coreX + 1.4, plinthH + f1H - 0.75, f1CoreStartZ - 0.04);
+    group.add(tunnelBb);
+
+    // Full-height crisp white perimeter structural columns (north row flanks road against Building 9)
+    const colXs = [westWallX, -1.6, 2.5, eastWallX];
+    for (const cz of colZs) {
+      for (const cx of colXs) {
+        if (cx > westWallX && cx < eastWallX && cz > colZs[0] && cz < colZs[5]) continue;
+        const col = new THREE.Mesh(new THREE.BoxGeometry(0.56, mainBodyH, 0.56), whiteWallMat);
+        col.position.set(cx, plinthH + mainBodyH / 2, cz);
+        col.castShadow = true;
+        col.receiveShadow = true;
+        group.add(col);
       }
     }
 
-    // Top cantilevered white concrete roof fascia box wrapping full footprint
-    const topFascia = new THREE.Mesh(new THREE.BoxGeometry(loc.w + 0.4, 0.88, loc.d + 0.4), whiteConcMat);
-    topFascia.position.set(0, plinthH + bodyH - 0.14, 0);
-    topFascia.castShadow = true;
-    topFascia.receiveShadow = true;
-    group.add(topFascia);
-
-    // Continuous horizontal slatted louver sunshade band directly under the white top fascia (matching photo)
-    const upperLouverBand = new THREE.Mesh(
-      new THREE.BoxGeometry(loc.w + 0.12, 0.94, loc.d + 0.12),
-      louverMat
+    // Enclosed outer white concrete wall across Middle Bays 2 & 3 ONLY (colZs[2] .. colZs[4])
+    const enclosedZLen = colZs[4] - colZs[2]; // 9.6
+    const enclosedCenterZ = (colZs[2] + colZs[4]) / 2; // +2.2
+    const westLowerWall = new THREE.Mesh(
+      new THREE.BoxGeometry(0.36, f1H + f2H, enclosedZLen),
+      whiteWallMat
     );
-    upperLouverBand.position.set(0, plinthH + bodyH - 1.02, 0);
-    upperLouverBand.castShadow = true;
-    group.add(upperLouverBand);
+    westLowerWall.position.set(westWallX + 0.45, plinthH + (f1H + f2H) / 2, enclosedCenterZ);
+    westLowerWall.castShadow = true;
+    westLowerWall.receiveShadow = true;
+    group.add(westLowerWall);
 
-    // Recessed South (+Z) 2nd-floor open balcony deck, solid white parapet, steel top rail & recessed columns
-    const deckSouth = new THREE.Mesh(new THREE.BoxGeometry(loc.w + 0.3, 0.36, 4.3), whiteConcMat);
-    deckSouth.position.set(0, plinthH + floorH, loc.d / 2 - 1.95);
-    deckSouth.castShadow = true;
-    deckSouth.receiveShadow = true;
-    group.add(deckSouth);
+    const bay0Z = (colZs[0] + colZs[1]) / 2; // -9.7 (Over road tunnel)
+    const bay1Z = (colZs[1] + colZs[2]) / 2; // -5.05 (Open Roll-Up Shutter Bay)
+    const bay2Z = (colZs[2] + colZs[3]) / 2; // -0.2 (Enclosed Side Door Bay)
+    const bay3Z = (colZs[3] + colZs[4]) / 2; // +4.6 (Enclosed Window Bay)
+    const bay4Z = (colZs[4] + colZs[5]) / 2; // +9.35 (Open SW Corner Porch)
+    const bay1RecessX = coreX - coreW / 2 - 0.04; // -4.89
 
-    const southParapet = new THREE.Mesh(new THREE.BoxGeometry(loc.w + 0.25, 0.86, 0.22), whiteConcMat);
-    southParapet.position.set(0, plinthH + floorH + 0.55, loc.d / 2 + 0.06);
-    southParapet.castShadow = true;
-    group.add(southParapet);
+    // BAY 1: Recessed Brown Roll-Up Shutter + Breeze Blocks + Glass-Block Sidelight + Low Bins
+    const brownShutterMat = new THREE.MeshStandardMaterial({
+      map: ctx.textures.brownShutterTex,
+      roughness: 0.56,
+      metalness: 0.35,
+    });
+    const shutter = new THREE.Mesh(new THREE.BoxGeometry(0.18, 2.35, 3.3), brownShutterMat);
+    shutter.position.set(bay1RecessX, plinthH + 1.175, bay1Z - 0.1);
+    group.add(shutter);
 
-    const southTopRail = new THREE.Mesh(new THREE.BoxGeometry(loc.w + 0.25, 0.06, 0.06), railMetalMat);
-    southTopRail.position.set(0, plinthH + floorH + 1.12, loc.d / 2 + 0.06);
-    group.add(southTopRail);
+    const bay1Bb = new THREE.Mesh(new THREE.BoxGeometry(0.12, 1.05, 2.45), breezeMat);
+    bay1Bb.position.set(bay1RecessX, plinthH + f1H - 0.68, bay1Z - 0.45);
+    group.add(bay1Bb);
 
-    for (const sx of [-1, 1]) {
-      const sideParapet = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.86, 3.8), whiteConcMat);
-      sideParapet.position.set(sx * (loc.w / 2 + 0.02), plinthH + floorH + 0.55, loc.d / 2 - 1.78);
-      sideParapet.castShadow = true;
-      group.add(sideParapet);
+    const bay1Gb = new THREE.Mesh(new THREE.BoxGeometry(0.12, 1.05, 0.44), glassBlockMat);
+    bay1Gb.position.set(bay1RecessX, plinthH + f1H - 0.68, bay1Z + 1.25);
+    group.add(bay1Gb);
 
-      const sideTopRail = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.06, 3.8), railMetalMat);
-      sideTopRail.position.set(sx * (loc.w / 2 + 0.02), plinthH + floorH + 1.12, loc.d / 2 - 1.78);
-      group.add(sideTopRail);
+    for (let k = 0; k < 4; k++) {
+      const bin = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.72, 0.72), greyBaseMat);
+      bin.position.set(bay1RecessX - 0.42, plinthH + 0.36, bay1Z - 1.2 + k * 0.8);
+      bin.castShadow = true;
+      group.add(bin);
     }
 
-    // Recessed interior veranda columns supporting the cantilevered South slabs
-    for (const cx of [-loc.w / 2 + 1.3, 0, loc.w / 2 - 1.3]) {
-      const innerCol = new THREE.Mesh(new THREE.BoxGeometry(0.38, bodyH - 0.5, 0.38), whiteConcMat);
-      innerCol.position.set(cx, plinthH + (bodyH - 0.5) / 2, loc.d / 2 - 1.5);
-      innerCol.castShadow = true;
-      group.add(innerCol);
-    }
+    // BAY 2: Recessed niche, wood entrance door, notice board & 2 AC units
+    const doorWoodMat = new THREE.MeshStandardMaterial({ color: '#85583a', roughness: 0.72 });
+    const sideDoor = new THREE.Mesh(new THREE.BoxGeometry(0.16, 2.25, 1.05), doorWoodMat);
+    sideDoor.position.set(westWallX + 0.24, plinthH + 1.125, bay2Z + 0.85);
+    group.add(sideDoor);
 
-    // Lower 1st-floor horizontal louver sunshade apron hanging beneath 2nd-floor South-West corner slab
-    const lowerCornerLouverS = new THREE.Mesh(new THREE.BoxGeometry(loc.w + 0.08, 0.78, 0.16), louverMat);
-    lowerCornerLouverS.position.set(0, plinthH + floorH - 0.52, loc.d / 2 + 0.02);
-    group.add(lowerCornerLouverS);
-
-    for (const sx of [-1, 1]) {
-      const lowerCornerLouverSide = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.78, 3.7), louverMat);
-      lowerCornerLouverSide.position.set(sx * (loc.w / 2 + 0.02), plinthH + floorH - 0.52, loc.d / 2 - 1.8);
-      group.add(lowerCornerLouverSide);
-    }
-
-    // Small colorful safety/grid corner accent panel on SE 2nd-floor balcony (seen at right edge of photo)
-    const seCornerAccent = new THREE.Mesh(
-      new THREE.BoxGeometry(0.08, 0.46, 0.9),
-      new THREE.MeshStandardMaterial({ color: '#3b82f6', roughness: 0.45 })
+    const noticeBoard = new THREE.Mesh(
+      new THREE.BoxGeometry(0.1, 0.82, 0.98),
+      new THREE.MeshStandardMaterial({ color: '#b48a5a', roughness: 0.75 })
     );
-    seCornerAccent.position.set(loc.w / 2 + 0.08, plinthH + floorH + 0.88, loc.d / 2 - 0.45);
-    group.add(seCornerAccent);
+    noticeBoard.position.set(westWallX + 0.24, plinthH + 1.55, bay2Z + 1.7);
+    group.add(noticeBoard);
 
-    // Tall Curved White Barrel-Vault Arch Roof spanning Z over main body
-    const archRise = 2.85;
-    const halfArchZ = (loc.d - 2.8) / 2;
-    const archZCenter = -0.7;
-    const archW = loc.w - 0.9;
+    const acWhiteMat = new THREE.MeshStandardMaterial({ color: '#e8edf2', roughness: 0.55 });
+    for (const az of [bay2Z + 1.55, bay2Z + 2.25]) {
+      const ac = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.46, 0.62), acWhiteMat);
+      ac.position.set(westWallX + 0.1, plinthH + 2.95, az);
+      group.add(ac);
+    }
+
+    // BAY 3: Ground window + 2 AC condensers
+    const wWin3 = new THREE.Mesh(new THREE.BoxGeometry(0.14, 1.45, 2.3), winGlassMat);
+    wWin3.position.set(westWallX + 0.24, plinthH + 1.42, bay3Z);
+    group.add(wWin3);
+
+    for (const az of [bay3Z - 0.85, bay3Z - 0.15]) {
+      const ac = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.46, 0.62), acWhiteMat);
+      ac.position.set(westWallX + 0.1, plinthH + 2.95, az);
+      group.add(ac);
+    }
+
+    // Upper breeze-block vents & vertical glass-block sidelights on Bays 2, 3, and open Bay 4
+    for (const bz of [bay2Z, bay3Z, bay4Z]) {
+      const bbX = bz > colZs[4] ? bay1RecessX : westWallX + 0.25;
+      const bb = new THREE.Mesh(new THREE.BoxGeometry(0.12, 1.15, 2.25), breezeMat);
+      bb.position.set(bbX, plinthH + f1H - 0.78, bz);
+      group.add(bb);
+
+      for (const gz of [bz - 1.42, bz + 1.42]) {
+        const gb = new THREE.Mesh(new THREE.BoxGeometry(0.12, 1.15, 0.3), glassBlockMat);
+        gb.position.set(bbX, plinthH + f1H - 0.78, gz);
+        group.add(gb);
+      }
+    }
+
+    // BAY 4 (SW Open Corner Porch): Recessed glass entrance door + white planter pedestals with green shrubs
+    const porchGlass = new THREE.Mesh(new THREE.BoxGeometry(0.14, 2.25, 2.95), winGlassMat);
+    porchGlass.position.set(bay1RecessX, plinthH + 1.15, bay4Z);
+    group.add(porchGlass);
+
+    const shrubMat = new THREE.MeshStandardMaterial({ color: '#3b8236', roughness: 0.85, flatShading: true });
+    for (const [px, pz] of [
+      [westWallX - 0.48, colZs[5]],
+      [westWallX, colZs[5] + 0.48],
+      [eastWallX, colZs[5] + 0.48],
+      [westWallX - 0.45, colZs[4]],
+      [westWallX - 0.45, colZs[3]],
+    ] as [number, number][]) {
+      const box = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.42, 0.6), whiteTrimMat);
+      box.position.set(px, plinthH + 0.21, pz);
+      box.castShadow = true;
+      group.add(box);
+      const bush = new THREE.Mesh(new THREE.IcosahedronGeometry(0.25, 0), shrubMat);
+      bush.position.set(px, plinthH + 0.54, pz);
+      group.add(bush);
+    }
+
+    // South (+Z) face breeze-blocks & ground windows
+    for (const sx of [-3.9, 0.45, 4.5]) {
+      const sBb = new THREE.Mesh(new THREE.BoxGeometry(2.2, 1.15, 0.12), breezeMat);
+      sBb.position.set(sx, plinthH + f1H - 0.78, f1CoreEndZ + 0.04);
+      group.add(sBb);
+      const sWin1 = new THREE.Mesh(new THREE.BoxGeometry(2.4, 1.95, 0.14), winGlassMat);
+      sWin1.position.set(sx, plinthH + 1.1, f1CoreEndZ + 0.04);
+      group.add(sWin1);
+    }
+
+    // FLOOR 2: Continuous crisp white projecting floor slab bridging over the road + tall windows across ALL 5 bays
+    const f2SlabWest = new THREE.Mesh(new THREE.BoxGeometry(1.45, 0.34, mainD + 0.2), whiteTrimMat);
+    f2SlabWest.position.set(westWallX - 0.18, plinthH + f1H, 0);
+    f2SlabWest.castShadow = true;
+    group.add(f2SlabWest);
+
+    const f2SlabSouth = new THREE.Mesh(new THREE.BoxGeometry(mainW + 0.35, 0.34, 1.45), whiteTrimMat);
+    f2SlabSouth.position.set(0, plinthH + f1H, colZs[5] + 0.1);
+    f2SlabSouth.castShadow = true;
+    group.add(f2SlabSouth);
+
+    const f2CornerBalcW = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.82, 4.5), whiteWallMat);
+    f2CornerBalcW.position.set(westWallX - 0.78, plinthH + f1H + 0.45, bay4Z);
+    f2CornerBalcW.castShadow = true;
+    group.add(f2CornerBalcW);
+
+    const f2CornerBalcS = new THREE.Mesh(new THREE.BoxGeometry(mainW + 0.3, 0.82, 0.22), whiteWallMat);
+    f2CornerBalcS.position.set(0, plinthH + f1H + 0.45, colZs[5] + 0.7);
+    f2CornerBalcS.castShadow = true;
+    group.add(f2CornerBalcS);
+
+    for (const wz of [bay0Z, bay1Z, bay2Z, bay3Z, bay4Z]) {
+      const f2WinX = wz < colZs[2] || wz > colZs[4] ? bay1RecessX : westWallX + 0.25;
+      const f2W = new THREE.Mesh(new THREE.BoxGeometry(0.14, 1.85, 3.3), winGlassMat);
+      f2W.position.set(f2WinX, plinthH + f1H + 1.42, wz);
+      group.add(f2W);
+    }
+    for (const sx of [-3.9, 0.45, 4.5]) {
+      const f2S = new THREE.Mesh(new THREE.BoxGeometry(3.2, 1.65, 0.14), winGlassMat);
+      f2S.position.set(sx, plinthH + f1H + 1.35, f1CoreEndZ + 0.04);
+      group.add(f2S);
+    }
+
+    // East (+X) windows on Floor 1 (Bays 1-4) & Floor 2 (Bays 0-4)
+    for (const ez of [bay0Z, bay1Z, bay2Z, bay3Z, bay4Z]) {
+      if (ez > colZs[1]) {
+        const eWin1 = new THREE.Mesh(new THREE.BoxGeometry(0.14, 1.6, 2.9), winGlassMat);
+        eWin1.position.set(coreX + coreW / 2 + 0.04, plinthH + 1.65, ez);
+        group.add(eWin1);
+      }
+      const eWin2 = new THREE.Mesh(new THREE.BoxGeometry(0.14, 1.6, 2.9), winGlassMat);
+      eWin2.position.set(coreX + coreW / 2 + 0.04, plinthH + f1H + 1.38, ez);
+      group.add(eWin2);
+    }
+
+    // FLOOR 3 (ห้องประชุมอินทนิล): Open Gallery Deck, Solid Parapet, Pipe Rail & Upper Louver Sunshades across ALL 5 bays
+    const f3DeckW = new THREE.Mesh(new THREE.BoxGeometry(2.0, 0.36, mainD + 0.3), whiteTrimMat);
+    f3DeckW.position.set(westWallX - 0.15, plinthH + f1H + f2H, 0);
+    f3DeckW.castShadow = true;
+    group.add(f3DeckW);
+
+    const f3DeckS = new THREE.Mesh(new THREE.BoxGeometry(mainW + 0.45, 0.36, 2.2), whiteTrimMat);
+    f3DeckS.position.set(0, plinthH + f1H + f2H, colZs[5] - 0.2);
+    f3DeckS.castShadow = true;
+    group.add(f3DeckS);
+
+    const f3ParapetW = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.88, mainD + 0.2), whiteWallMat);
+    f3ParapetW.position.set(westWallX - 0.82, plinthH + f1H + f2H + 0.56, 0);
+    f3ParapetW.castShadow = true;
+    group.add(f3ParapetW);
+
+    const f3RailW = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.06, mainD + 0.2), railMetalMat);
+    f3RailW.position.set(westWallX - 0.82, plinthH + f1H + f2H + 1.14, 0);
+    group.add(f3RailW);
+
+    const f3ParapetS = new THREE.Mesh(new THREE.BoxGeometry(mainW + 0.45, 0.88, 0.22), whiteWallMat);
+    f3ParapetS.position.set(0, plinthH + f1H + f2H + 0.56, colZs[5] + 0.75);
+    f3ParapetS.castShadow = true;
+    group.add(f3ParapetS);
+
+    const f3RailS = new THREE.Mesh(new THREE.BoxGeometry(mainW + 0.45, 0.06, 0.06), railMetalMat);
+    f3RailS.position.set(0, plinthH + f1H + f2H + 1.14, colZs[5] + 0.75);
+    group.add(f3RailS);
+
+    for (const wz of [bay0Z, bay1Z, bay2Z, bay3Z, bay4Z]) {
+      const f3W = new THREE.Mesh(new THREE.BoxGeometry(0.14, 1.65, 3.1), winGlassMat);
+      f3W.position.set(bay1RecessX, plinthH + f1H + f2H + 1.35, wz);
+      group.add(f3W);
+
+      const sunshade = new THREE.Mesh(new THREE.BoxGeometry(0.88, 0.72, 3.9), angledLouverMat);
+      sunshade.position.set(westWallX - 0.42, plinthH + mainBodyH - 0.92, wz);
+      sunshade.rotation.z = -0.18;
+      sunshade.castShadow = true;
+      group.add(sunshade);
+    }
+    for (const sx of [-3.9, 0.45, 4.5]) {
+      const sShade = new THREE.Mesh(new THREE.BoxGeometry(3.6, 0.72, 0.88), angledLouverMat);
+      sShade.position.set(sx, plinthH + mainBodyH - 0.92, colZs[5] + 0.35);
+      sShade.rotation.x = 0.18;
+      sShade.castShadow = true;
+      group.add(sShade);
+    }
+
+    // North (-Z) upper wall windows above Building 9 roof
+    for (const nx of [-2.4, 2.2]) {
+      const nWin2 = new THREE.Mesh(new THREE.BoxGeometry(3.1, 1.6, 0.14), winGlassMat);
+      nWin2.position.set(nx, plinthH + f1H + 1.45, upperCoreStartZ - 0.03);
+      group.add(nWin2);
+      const nWin3 = new THREE.Mesh(new THREE.BoxGeometry(3.1, 1.6, 0.14), winGlassMat);
+      nWin3.position.set(nx, plinthH + f1H + f2H + 1.35, upperCoreStartZ - 0.03);
+      group.add(nWin3);
+    }
+
+    // Top Roof Fascia: Warm Grey-Taupe Cladding Band + Crisp White Cantilevered Roof Parapet Cornice
+    const roofTaupeBand = new THREE.Mesh(
+      new THREE.BoxGeometry(mainW + 1.9, 0.96, mainD + 1.15),
+      taupeFasciaMat
+    );
+    roofTaupeBand.position.set(-0.2, plinthH + mainBodyH - 0.44, 0);
+    roofTaupeBand.castShadow = true;
+    group.add(roofTaupeBand);
+
+    const topWhiteCornice = new THREE.Mesh(
+      new THREE.BoxGeometry(mainW + 2.1, 0.88, mainD + 1.35),
+      whiteWallMat
+    );
+    topWhiteCornice.position.set(-0.2, plinthH + mainBodyH + 0.44, 0);
+    topWhiteCornice.castShadow = true;
+    topWhiteCornice.receiveShadow = true;
+    group.add(topWhiteCornice);
+
+    // Curved White Barrel-Vault Arch Roof sitting atop the full 5-bay 3-story building
+    const archRise = 2.65;
+    const halfArchZ = (mainD - 1.4) / 2;
+    const archW = mainW - 0.4;
 
     const archWallShape = new THREE.Shape();
     archWallShape.moveTo(-halfArchZ, 0);
@@ -2747,16 +3696,14 @@ export function buildCampusBuilding(
     archWallGeo.translate(0, 0, -archW / 2);
     archWallGeo.rotateY(Math.PI / 2);
 
-    const archWallMat = new THREE.MeshStandardMaterial({ color: '#e6e4de', roughness: 0.78 });
-    const archWall = new THREE.Mesh(archWallGeo, archWallMat);
-    archWall.position.set(0, plinthH + bodyH + 0.28, archZCenter);
+    const archWall = new THREE.Mesh(archWallGeo, whiteWallMat);
+    archWall.position.set(0, plinthH + mainBodyH + 0.86, 0);
     archWall.castShadow = true;
     archWall.receiveShadow = true;
     group.add(archWall);
 
-    // Curved corrugated roof sheet + subtle red outer eave trim on top of the barrel arch
     const archSheetShape = new THREE.Shape();
-    const sheetHalfZ = halfArchZ + 0.45;
+    const sheetHalfZ = halfArchZ + 0.35;
     archSheetShape.moveTo(-sheetHalfZ, 0.08);
     archSheetShape.lineTo(-sheetHalfZ, -0.14);
     archSheetShape.quadraticCurveTo(0, archRise * 1.92 - 0.14, sheetHalfZ, -0.14);
@@ -2765,92 +3712,64 @@ export function buildCampusBuilding(
     archSheetShape.closePath();
 
     const archSheetGeo = new THREE.ExtrudeGeometry(archSheetShape, {
-      depth: archW + 0.65,
+      depth: archW + 0.55,
       bevelEnabled: false,
       curveSegments: 24,
     });
-    archSheetGeo.translate(0, 0, -(archW + 0.65) / 2);
+    archSheetGeo.translate(0, 0, -(archW + 0.55) / 2);
     archSheetGeo.rotateY(Math.PI / 2);
 
     const archRoofMat = new THREE.MeshStandardMaterial({
-      color: '#dce0e5',
+      color: loc.roofColor,
       map: ctx.textures.roofTileTex,
-      roughness: 0.46,
-      metalness: 0.35,
+      roughness: 0.54,
+      metalness: 0.16,
     });
     const archSheet = new THREE.Mesh(archSheetGeo, archRoofMat);
-    archSheet.position.set(0, plinthH + bodyH + 0.28, archZCenter);
+    archSheet.position.set(0, plinthH + mainBodyH + 0.86, 0);
     archSheet.castShadow = true;
     group.add(archSheet);
 
-    const redEdgeGeo = new THREE.ExtrudeGeometry(archSheetShape, {
-      depth: 0.24,
-      bevelEnabled: false,
-      curveSegments: 24,
-    });
-    redEdgeGeo.translate(0, 0, -0.12);
-    redEdgeGeo.rotateY(Math.PI / 2);
-    const redEdgeMat = new THREE.MeshStandardMaterial({ color: '#b83b36', roughness: 0.5 });
-    for (const sx of [-1, 1]) {
-      const redEdge = new THREE.Mesh(redEdgeGeo, redEdgeMat);
-      redEdge.position.set(sx * (archW / 2 + 0.36), plinthH + bodyH + 0.28, archZCenter);
-      group.add(redEdge);
+    // Dual-column solar panel arrays following the curved barrel roof inside the white rectangular cornice frame
+    if (loc.hasSolar) {
+      const panelMat12 = new THREE.MeshStandardMaterial({
+        map: ctx.textures.solarTex,
+        roughness: 0.22,
+        metalness: 0.65,
+      });
+      const archBaseY = plinthH + mainBodyH + 0.86;
+      const archCtrlY = archRise * 1.92;
+      const rows = 7;
+      for (let r = 0; r < rows; r++) {
+        const u = 0.12 + (r + 0.5) * ((0.88 - 0.12) / rows);
+        const pz = (2 * u - 1) * sheetHalfZ;
+        const localY = 0.08 + 2 * u * (1 - u) * archCtrlY;
+        const dyDu = 2 * (1 - 2 * u) * archCtrlY;
+        const dzDu = 2 * sheetHalfZ;
+        const tiltX = -Math.atan2(dyDu, dzDu);
+        for (const px of [-2.85, 2.85]) {
+          const panel = new THREE.Mesh(new THREE.BoxGeometry(4.45, 0.11, 2.28), panelMat12);
+          panel.position.set(px, archBaseY + localY + 0.11, pz);
+          panel.rotation.x = tiltX;
+          panel.castShadow = true;
+          group.add(panel);
+        }
+      }
     }
 
-    // Subtle vertical panel seam lines & slender lightning-protection masts along the arch curve
-    const seamMat = new THREE.MeshStandardMaterial({ color: '#cbd5e1', roughness: 0.8 });
-    for (let i = 0; i < 5; i++) {
-      const t = (i + 1) / 6;
-      const pz = -halfArchZ + t * (2 * halfArchZ);
-      const u = 1 - Math.pow((pz) / halfArchZ, 2);
+    // Subtle lightning-rod masts along the barrel roof
+    for (let i = 0; i < 4; i++) {
+      const pz = -halfArchZ + ((i + 1) / 5) * (2 * halfArchZ);
+      const u = 1 - Math.pow(pz / halfArchZ, 2);
       const py = archRise * 0.95 * u;
-
       for (const sx of [-1, 1]) {
-        const seam = new THREE.Mesh(new THREE.BoxGeometry(0.05, Math.max(0.25, py), 0.05), seamMat);
-        seam.position.set(sx * (archW / 2 + 0.02), plinthH + bodyH + 0.28 + py / 2, archZCenter + pz);
-        group.add(seam);
-
-        // Slender lightning rod mast above curve
         const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.025, 0.65, 5), railMetalMat);
-        mast.position.set(sx * (archW / 2 - 0.15), plinthH + bodyH + 0.28 + py + 0.35, archZCenter + pz);
+        mast.position.set(sx * (archW / 2 - 0.25), plinthH + mainBodyH + 0.86 + py + 0.35, pz);
         group.add(mast);
       }
     }
 
-    // Foreground West (-X) 1-Story Warehouse Loading Shed Canopy with Steel Lattice Trusses & Red Fascia
-    const shedLen = loc.d - 6.8;
-    const shedZ = -2.8;
-    const shedX = -loc.w / 2 + 0.15;
-    const shedWin = new THREE.Mesh(new THREE.BoxGeometry(0.12, 1.55, shedLen - 1.2), winGlassMat);
-    shedWin.position.set(-coreW / 2 - 0.04, plinthH + 2.05, shedZ);
-    group.add(shedWin);
-
-    const shedRoof = new THREE.Mesh(
-      new THREE.BoxGeometry(1.9, 0.14, shedLen),
-      new THREE.MeshStandardMaterial({ color: '#475569', roughness: 0.52, metalness: 0.45 })
-    );
-    shedRoof.position.set(shedX - 0.25, plinthH + 2.95, shedZ);
-    shedRoof.rotation.z = 0.2;
-    shedRoof.castShadow = true;
-    group.add(shedRoof);
-
-    const shedRedFascia = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.22, shedLen), redEdgeMat);
-    shedRedFascia.position.set(shedX - 1.15, plinthH + 2.75, shedZ);
-    group.add(shedRedFascia);
-
-    for (let i = 0; i < 6; i++) {
-      const tz = shedZ - shedLen / 2 + 0.7 + (i / 5) * (shedLen - 1.4);
-      const strut = new THREE.Mesh(new THREE.BoxGeometry(1.65, 0.14, 0.08), steelDarkMat);
-      strut.position.set(shedX - 0.2, plinthH + 2.65, tz);
-      group.add(strut);
-
-      const post = new THREE.Mesh(new THREE.BoxGeometry(0.14, 2.7, 0.14), steelDarkMat);
-      post.position.set(shedX - 0.98, plinthH + 1.35, tz);
-      post.castShadow = true;
-      group.add(post);
-    }
-
-    totalHeight = plinthH + bodyH + archRise + 0.8;
+    totalHeight = plinthH + mainBodyH + archRise + 1.2;
   } else if (loc.id === 14) {
     // 14. อาคารวิทยบริการ: 3-story cream library building with cobalt-blue ceramic-tiled corner tower, raised Thai-gable roof peak, X-pattern open balconies & two-tiered Thai entrance porch
     const floorH = 2.95;
@@ -3333,11 +4252,43 @@ export function buildCampusBuilding(
       group.add(ac);
     }
 
-    const roof = createHippedRoof(loc.w + 1.0, loc.d + 0.4, 2.0, loc.roofColor, ctx.textures.roofTileTex);
-    roof.position.y = plinthH + bodyH;
-    group.add(roof);
+    // Flat weathered concrete slab roof with raised perimeter parapet border (matching aerial photo)
+    const flatRoofDeckMat3 = new THREE.MeshStandardMaterial({
+      color: '#dbd7cd',
+      map: ctx.textures.weatheredConcreteRoofTex,
+      roughness: 0.9,
+      metalness: 0.02,
+    });
+    const flatDeck3 = new THREE.Mesh(
+      new THREE.BoxGeometry(loc.w + 0.4, 0.22, loc.d + 0.3),
+      flatRoofDeckMat3
+    );
+    flatDeck3.position.set(-0.2, plinthH + bodyH + 0.12, 0);
+    flatDeck3.castShadow = true;
+    flatDeck3.receiveShadow = true;
+    group.add(flatDeck3);
 
-    totalHeight = plinthH + bodyH + 2.5;
+    const parapetH3 = 0.46;
+    for (const sz of [-1, 1]) {
+      const pLong = new THREE.Mesh(new THREE.BoxGeometry(loc.w + 0.8, parapetH3, 0.28), railCreamMat);
+      pLong.position.set(-0.2, plinthH + bodyH + parapetH3 / 2 + 0.06, sz * ((loc.d + 0.2) / 2));
+      pLong.castShadow = true;
+      group.add(pLong);
+    }
+    for (const sx of [-1, 1]) {
+      const pShort = new THREE.Mesh(new THREE.BoxGeometry(0.28, parapetH3, loc.d + 0.45), railCreamMat);
+      pShort.position.set(-0.2 + sx * ((loc.w + 0.55) / 2), plinthH + bodyH + parapetH3 / 2 + 0.06, 0);
+      pShort.castShadow = true;
+      group.add(pShort);
+    }
+    for (const rbx of [-11.5, 4.5, 13.5]) {
+      const roofUnit = new THREE.Mesh(new THREE.BoxGeometry(2.1, 0.58, 1.8), railCreamMat);
+      roofUnit.position.set(rbx, plinthH + bodyH + 0.45, -1.2);
+      roofUnit.castShadow = true;
+      group.add(roofUnit);
+    }
+
+    totalHeight = plinthH + bodyH + 0.9;
   } else if (loc.id === 5) {
     // 5. อาคาร 5 (แผนกวิชาเทคโนโลยีสารสนเทศ): 3-story cream building with dramatic curved barrel-vault roof, red curved arch fascia, wrap-around white cornices, brick accent wall & stepped arch clerestory windows
     const floorH = 2.8;
@@ -3477,15 +4428,15 @@ export function buildCampusBuilding(
     };
 
     const barrelRoofMat = new THREE.MeshStandardMaterial({
-      color: '#cbd5e1',
+      color: loc.roofColor,
       map: ctx.textures.roofTileTex,
-      roughness: 0.45,
-      metalness: 0.38,
+      roughness: 0.52,
+      metalness: 0.16,
     });
     const redArchFasciaMat = new THREE.MeshStandardMaterial({
-      color: '#c83732',
-      roughness: 0.45,
-      metalness: 0.2,
+      color: '#b87c62',
+      roughness: 0.48,
+      metalness: 0.18,
     });
 
     group.add(makeArchShell(-0.14, 0.14, loc.w + 1.1, barrelRoofMat));
@@ -3496,6 +4447,294 @@ export function buildCampusBuilding(
     }
 
     totalHeight = plinthH + bodyH + archH + 0.6;
+  } else if (loc.id === 7) {
+    // 7. โรงอาหารกลาง (Canteen): 3 interconnected zones matching ground & aerial photos:
+    //   - West enclosed white-walled kitchen/utility block with dark brown hipped roof & front white retaining wall + green hedge
+    //   - Center grand open-air dining hall with white-tiled deck, square white columns with grey bases, food counters, blue beverage kiosk & 2-tier ventilated hipped roof
+    //   - East open-air extension pavilion with slender white posts, blue PVC gutter/downpipe & terracotta-red hipped roof with skylight
+    const plinthH = 0.36;
+    const hallH = 3.95;
+    const eastH = 3.65;
+
+    const creamWallMat = new THREE.MeshStandardMaterial({ color: '#f3f1eb', roughness: 0.8 });
+    const greyColBaseMat = new THREE.MeshStandardMaterial({ color: '#5b616a', roughness: 0.8 });
+    const tileFloorMat = new THREE.MeshStandardMaterial({ color: '#e5e7eb', roughness: 0.42, metalness: 0.05 });
+    const steelDarkMat = new THREE.MeshStandardMaterial({ color: '#334155', roughness: 0.48, metalness: 0.6 });
+    const tableTopMat = new THREE.MeshStandardMaterial({ color: '#4b5563', roughness: 0.65 });
+    const fasciaGreyMat = new THREE.MeshStandardMaterial({ color: '#94a3b8', roughness: 0.6, metalness: 0.25 });
+    const hedgeGreenMat = new THREE.MeshStandardMaterial({ color: '#2f6b2f', roughness: 0.88, flatShading: true });
+    const shrubLightMat = new THREE.MeshStandardMaterial({ color: '#4d7c0f', roughness: 0.85, flatShading: true });
+    const blueBinMat = new THREE.MeshStandardMaterial({ color: '#1d4ed8', roughness: 0.45, metalness: 0.1 });
+    const bluePvcMat = new THREE.MeshStandardMaterial({ color: '#60a5fa', roughness: 0.38, metalness: 0.15 });
+    const skylightMat = new THREE.MeshStandardMaterial({
+      color: '#cbd5e1',
+      emissive: new THREE.Color('#fef3c7'),
+      emissiveIntensity: 0.12,
+      roughness: 0.25,
+      metalness: 0.2,
+    });
+
+    // Shared raised plinth & clean tiled dining floor across Center + East pavilions (x = -7.2 .. +13.5)
+    const diningPlinth = new THREE.Mesh(new THREE.BoxGeometry(20.7, plinthH, 12.9), plinthMat);
+    diningPlinth.position.set(3.15, plinthH / 2, -0.05);
+    diningPlinth.castShadow = true;
+    diningPlinth.receiveShadow = true;
+    group.add(diningPlinth);
+
+    const tileSurface = new THREE.Mesh(new THREE.BoxGeometry(20.4, 0.04, 12.6), tileFloorMat);
+    tileSurface.position.set(3.15, plinthH + 0.02, -0.05);
+    tileSurface.receiveShadow = true;
+    group.add(tileSurface);
+
+    // ZONE A: West Enclosed White Kitchen/Storage Block (x = -13.4 .. -7.2, z = -5.8 .. +4.6)
+    const westPlinth = new THREE.Mesh(new THREE.BoxGeometry(6.4, plinthH, 10.6), plinthMat);
+    westPlinth.position.set(-10.3, plinthH / 2, -0.6);
+    westPlinth.castShadow = true;
+    westPlinth.receiveShadow = true;
+    group.add(westPlinth);
+
+    const westBlockH = 3.85;
+    const westBlock = new THREE.Mesh(new THREE.BoxGeometry(6.2, westBlockH, 10.4), creamWallMat);
+    westBlock.position.set(-10.3, plinthH + westBlockH / 2, -0.6);
+    westBlock.castShadow = true;
+    westBlock.receiveShadow = true;
+    group.add(westBlock);
+
+    // Subtle vertical expansion joint seam on West block South face (visible in photo 1)
+    const seamStrip = new THREE.Mesh(new THREE.BoxGeometry(0.06, westBlockH, 0.06), greyColBaseMat);
+    seamStrip.position.set(-10.3, plinthH + westBlockH / 2, 4.61);
+    group.add(seamStrip);
+
+    const westRoof = createHippedRoof(6.2, 10.4, 2.05, loc.roofColor, ctx.textures.roofTileTex);
+    westRoof.position.set(-10.3, plinthH + westBlockH, -0.6);
+    group.add(westRoof);
+
+    // ZONE B: Center Grand Open-Air Dining Hall (x = -7.2 .. +6.2, z = -6.5 .. +6.4)
+    // Square white concrete columns with charcoal-grey painted lower bases
+    const colXs = [-7.0, -2.6, 1.8, 6.0];
+    const colZs = [-6.0, 0.0, 6.0];
+    for (const cx of colXs) {
+      for (const cz of colZs) {
+        const colBase = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.9, 0.46), greyColBaseMat);
+        colBase.position.set(cx, plinthH + 0.45, cz);
+        colBase.castShadow = true;
+        group.add(colBase);
+
+        const colTop = new THREE.Mesh(new THREE.BoxGeometry(0.42, hallH - 0.9, 0.42), creamWallMat);
+        colTop.position.set(cx, plinthH + 0.9 + (hallH - 0.9) / 2, cz);
+        colTop.castShadow = true;
+        group.add(colTop);
+      }
+    }
+
+    // Perimeter roof eave fascia beam & under-roof steel tie chords
+    const centerFascia = new THREE.Mesh(new THREE.BoxGeometry(13.6, 0.32, 13.1), fasciaGreyMat);
+    centerFascia.position.set(-0.5, plinthH + hallH - 0.16, -0.05);
+    centerFascia.castShadow = true;
+    group.add(centerFascia);
+
+    for (const tz of [-3.0, 3.0]) {
+      const tie = new THREE.Mesh(new THREE.BoxGeometry(12.8, 0.12, 0.12), steelDarkMat);
+      tie.position.set(-0.5, plinthH + hallH - 0.36, tz);
+      group.add(tie);
+    }
+
+    // North (-Z) back food stall counters & warm menu lighting
+    const counterWall = new THREE.Mesh(new THREE.BoxGeometry(13.0, 2.75, 0.35), creamWallMat);
+    counterWall.position.set(-0.5, plinthH + 1.375, -6.25);
+    counterWall.castShadow = true;
+    group.add(counterWall);
+
+    const counterLedge = new THREE.Mesh(new THREE.BoxGeometry(12.6, 0.95, 0.85), greyColBaseMat);
+    counterLedge.position.set(-0.5, plinthH + 0.475, -5.65);
+    group.add(counterLedge);
+
+    const stallGlow = new THREE.Mesh(new THREE.BoxGeometry(12.0, 0.85, 0.14), winMat);
+    stallGlow.position.set(-0.5, plinthH + 2.05, -6.02);
+    group.add(stallGlow);
+
+    // Interior canteen tables & benches (aligned cleanly around x = +3.0 walkway aisle)
+    const addDiningTable = (tx: number, tz: number, tw = 2.1) => {
+      const top = new THREE.Mesh(new THREE.BoxGeometry(tw, 0.08, 0.78), tableTopMat);
+      top.position.set(tx, plinthH + 0.76, tz);
+      top.castShadow = true;
+      group.add(top);
+
+      for (const bz of [-0.55, 0.55]) {
+        const bench = new THREE.Mesh(new THREE.BoxGeometry(tw, 0.07, 0.28), tableTopMat);
+        bench.position.set(tx, plinthH + 0.44, tz + bz);
+        group.add(bench);
+      }
+      for (const lx of [-tw * 0.38, tw * 0.38]) {
+        const leg = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.72, 1.25), steelDarkMat);
+        leg.position.set(tx + lx, plinthH + 0.36, tz);
+        group.add(leg);
+      }
+    };
+
+    for (const tz of [-3.4, -1.2, 1.4, 3.6]) {
+      addDiningTable(-5.1, tz, 2.1);
+      addDiningTable(-0.6, tz, 2.1);
+    }
+
+    // Prominent Blue Beverage Kiosk near front-left entrance (visible in all 3 photos)
+    const kioskMat = new THREE.MeshStandardMaterial({
+      map: ctx.textures.pepsiKioskTex,
+      roughness: 0.42,
+      metalness: 0.12,
+    });
+    const kiosk = new THREE.Mesh(new THREE.BoxGeometry(2.05, 2.35, 1.75), kioskMat);
+    kiosk.position.set(-4.1, plinthH + 1.175, 4.75);
+    kiosk.castShadow = true;
+    group.add(kiosk);
+
+    const kioskDoor = new THREE.Mesh(new THREE.BoxGeometry(0.82, 1.95, 0.08), steelDarkMat);
+    kioskDoor.position.set(-4.45, plinthH + 0.975, 5.64);
+    group.add(kioskDoor);
+
+    // Grand Two-Tier Hipped Monitor Roof over Center Dining Hall
+    const centerMainRoof = createHippedRoof(13.8, 13.3, 3.25, loc.roofColor, ctx.textures.roofTileTex);
+    centerMainRoof.position.set(-0.5, plinthH + hallH, -0.05);
+    group.add(centerMainRoof);
+
+    // Raised ventilated monitor lantern & upper hipped cap
+    const monitorNeck = new THREE.Mesh(new THREE.BoxGeometry(5.2, 0.95, 5.0), fasciaGreyMat);
+    monitorNeck.position.set(-0.5, plinthH + hallH + 2.65, -0.05);
+    monitorNeck.castShadow = true;
+    group.add(monitorNeck);
+
+    const monitorCap = createHippedRoof(5.6, 5.4, 1.35, '#6b3e36', ctx.textures.roofTileTex);
+    monitorCap.position.set(-0.5, plinthH + hallH + 3.05, -0.05);
+    group.add(monitorCap);
+
+    // Subtle skylight strips on South slope of Center roof
+    for (const sx of [-2.4, 1.3]) {
+      const skyPatch = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.08, 0.65), skylightMat);
+      skyPatch.position.set(sx, plinthH + hallH + 1.52, 3.6);
+      skyPatch.rotation.x = 0.44;
+      group.add(skyPatch);
+    }
+
+    // ZONE C: East Open-Air Extension Pavilion (x = +6.2 .. +13.5, z = -5.8 .. +6.3)
+    const eastColXs = [6.3, 9.8, 13.25];
+    const eastColZs = [-5.5, 0.3, 6.0];
+    for (const ex of eastColXs) {
+      for (const ez of eastColZs) {
+        const post = new THREE.Mesh(new THREE.BoxGeometry(0.22, eastH, 0.22), creamWallMat);
+        post.position.set(ex, plinthH + eastH / 2, ez);
+        post.castShadow = true;
+        group.add(post);
+      }
+    }
+
+    // Dark-framed glazed food/service partition along East & Back edges (photo 2 right)
+    const eastBackGlass = new THREE.Mesh(new THREE.BoxGeometry(6.8, 2.7, 0.16), steelDarkMat);
+    eastBackGlass.position.set(9.8, plinthH + 1.35, -5.55);
+    group.add(eastBackGlass);
+
+    const eastSideGlass = new THREE.Mesh(new THREE.BoxGeometry(0.16, 2.7, 11.4), steelDarkMat);
+    eastSideGlass.position.set(13.28, plinthH + 1.35, 0.25);
+    group.add(eastSideGlass);
+
+    // Dining tables inside East Pavilion
+    for (const tz of [-3.2, -0.8, 1.8, 4.1]) {
+      addDiningTable(9.7, tz, 2.3);
+    }
+
+    // East pavilion eave beam & light-blue PVC gutter/downpipe along junction
+    const eastFascia = new THREE.Mesh(new THREE.BoxGeometry(7.4, 0.26, 12.2), fasciaGreyMat);
+    eastFascia.position.set(9.8, plinthH + eastH - 0.13, 0.25);
+    eastFascia.castShadow = true;
+    group.add(eastFascia);
+
+    const blueGutter = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 4.2, 8), bluePvcMat);
+    blueGutter.rotation.z = Math.PI / 2;
+    blueGutter.position.set(8.2, plinthH + eastH - 0.22, 6.22);
+    group.add(blueGutter);
+
+    const blueDownpipe = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, eastH - 0.2, 8), bluePvcMat);
+    blueDownpipe.position.set(6.28, plinthH + (eastH - 0.2) / 2, 6.22);
+    group.add(blueDownpipe);
+
+    const eastRoof = createHippedRoof(7.5, 12.3, 2.35, loc.accentColor, ctx.textures.roofTileTex);
+    eastRoof.position.set(9.8, plinthH + eastH, 0.25);
+    group.add(eastRoof);
+
+    // Translucent skylight ribs on South hip slope of East roof (visible in photos 2 & 3)
+    const eastSkylight = new THREE.Mesh(new THREE.BoxGeometry(2.1, 0.08, 0.85), skylightMat);
+    eastSkylight.position.set(9.8, plinthH + eastH + 1.15, 3.85);
+    eastSkylight.rotation.x = 0.42;
+    group.add(eastSkylight);
+
+    // ZONE D: South Forecourt Retaining Wall + Trimmed Hedge, Brick Walkway, Blue Bins & Outdoor Seating
+    // Low white concrete retaining wall + continuous green hedge along SW front (photo 1)
+    const hedgeWall = new THREE.Mesh(new THREE.BoxGeometry(9.4, 0.78, 0.34), creamWallMat);
+    hedgeWall.position.set(-8.8, 0.39, 6.95);
+    hedgeWall.castShadow = true;
+    hedgeWall.receiveShadow = true;
+    group.add(hedgeWall);
+
+    const hedgeBush = new THREE.Mesh(new THREE.BoxGeometry(9.3, 0.58, 0.62), hedgeGreenMat);
+    hedgeBush.position.set(-8.8, 0.98, 6.95);
+    hedgeBush.castShadow = true;
+    group.add(hedgeBush);
+
+    // Interlocking brick entrance walkway at x = +3.0 (aligned directly with covered walkway at world x = -35!)
+    const brickPathMat = new THREE.MeshStandardMaterial({ color: '#78716c', roughness: 0.88 });
+    const brickPath = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.08, 2.6), brickPathMat);
+    brickPath.position.set(3.0, 0.04, 7.6);
+    brickPath.receiveShadow = true;
+    group.add(brickPath);
+
+    // Pair of royal-blue wheeled trash bins flanking the central walkway entrance (photos 2 & 3)
+    for (const bx of [1.45, 4.55]) {
+      const binBody = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.92, 0.56), blueBinMat);
+      binBody.position.set(bx, 0.46, 6.85);
+      binBody.castShadow = true;
+      group.add(binBody);
+
+      const binLid = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.22, 0.6), blueBinMat);
+      binLid.position.set(bx, 1.0, 6.85);
+      group.add(binLid);
+    }
+
+    // Manicured round green shrubs beside entrance garden (photos 1, 2, 3)
+    for (const [sx, sz, rad] of [
+      [-1.8, 7.35, 0.68],
+      [-0.5, 7.55, 0.52],
+      [6.2, 7.2, 0.72],
+      [7.4, 7.35, 0.62],
+    ] as [number, number, number][]) {
+      const mound = new THREE.Mesh(
+        new THREE.IcosahedronGeometry(rad, 1),
+        sx < 0 ? hedgeGreenMat : shrubLightMat
+      );
+      mound.scale.set(1.25, 0.78, 1.1);
+      mound.position.set(sx, rad * 0.58, sz);
+      mound.castShadow = true;
+      group.add(mound);
+    }
+
+    // Foreground-right outdoor concrete patio pad + 2 stone/steel table sets (photo 1 right)
+    const outdoorPad = new THREE.Mesh(new THREE.BoxGeometry(5.2, 0.14, 2.2), plinthMat);
+    outdoorPad.position.set(10.6, 0.07, 7.65);
+    outdoorPad.receiveShadow = true;
+    group.add(outdoorPad);
+
+    for (const ox of [9.2, 11.7]) {
+      const oTop = new THREE.Mesh(new THREE.BoxGeometry(1.45, 0.08, 0.7), tableTopMat);
+      oTop.position.set(ox, 0.82, 7.65);
+      oTop.castShadow = true;
+      group.add(oTop);
+
+      for (const bz of [-0.52, 0.52]) {
+        const oBench = new THREE.Mesh(new THREE.BoxGeometry(1.45, 0.08, 0.28), creamWallMat);
+        oBench.position.set(ox, 0.48, 7.65 + bz);
+        group.add(oBench);
+      }
+    }
+
+    totalHeight = plinthH + hallH + 4.6;
   } else {
     // Academic, Workshop, Canteen, Small Office
     const floorH = loc.archetype === 'canteen' ? 4.4 : 2.95;

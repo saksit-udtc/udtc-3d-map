@@ -64,6 +64,8 @@ export function buildCampusEnvironment(
   addPlaza(-33, -10, 40, 20); // Courtyard between 3 & 7
   addPlaza(36.75, 29, 23.5, 46); // Right column yard (14, 15)
   addPlaza(-10.2, 51.8, 12.6, 6.2); // Flagpole & Witsanu landscaped plaza
+  addPlaza(4.0, -22.5, 4.0, 52); // Paved sidewalk apron along Building 9 & 12 West frontage
+  addPlaza(11.4, -18.9, 17.8, 6.6); // Paved courtyard/alley apron between Building 9 & 12
 
   // 3. Surrounding City Streets (ถ.โพนพิสัย, ถ.วัฒนานุวงศ์, ถ.เบญจางค์, ถ.พรานพร้าว)
   const roadMat = new THREE.MeshStandardMaterial({
@@ -201,14 +203,14 @@ export function buildCampusEnvironment(
 
   // 4. Internal Campus Roads (Smooth dark asphalt with clean concrete edge curbs matching aerial plan)
   const internalCurbMat = new THREE.MeshStandardMaterial({ color: '#94a3b8', roughness: 0.78 });
-  const addInternalRoad = (x: number, z: number, w: number, d: number) => {
+  const addInternalRoad = (x: number, z: number, w: number, d: number, yOffset = 0) => {
     const curb = new THREE.Mesh(new THREE.BoxGeometry(w + 0.36, 0.04, d + 0.36), internalCurbMat);
     curb.position.set(x, 0.024, z);
     curb.receiveShadow = true;
     group.add(curb);
 
     const surface = new THREE.Mesh(new THREE.BoxGeometry(w, 0.06, d), roadMat);
-    surface.position.set(x, 0.036, z);
+    surface.position.set(x, 0.036 + yOffset, z);
     surface.receiveShadow = true;
     group.add(surface);
   };
@@ -302,6 +304,8 @@ export function buildCampusEnvironment(
   addInternalRoad(0.2, -10.5, 3.8, 97.5);
   // Rear entrance driveway connecting ถ.โพนพิสัย to North perimeter road (between 8 & 9)
   addInternalRoad(-0.2, -63.5, 5.4, 11);
+  // Cross road from Building 11 to Building 4 passing under Building 12's north bay next to Building 9
+  addInternalRoad(10.55, -18.6, 27.9, 3.2, 0.001);
   // Cross road between Building 12 and Building 13
   addInternalRoad(11.2, 6.0, 23.0, 3.2);
   // Middle-East spine avenue (from North road down past 9, 12, 13, 16 to SE parking lane)
@@ -1259,11 +1263,11 @@ export function buildCampusEnvironment(
     // Around 1, 2, 5, 25 (kept cleanly off the west road beside Building 1)
     [-42.2, 29.6], [-37.5, 29.2], [-48, 24], [-48, 17], [-20, 34], [-19.5, 29],
     // Around 3, 21, 22, 7, 23, 6
-    [-49, 12], [-41, -12], [-37, -11], [-24, -13], [-49, -22], [-53, -30],
+    [-49, 12], [-41, -12], [-37, -11], [-24, -13], [-51.8, -16.2], [-53, -30],
     [-43, -38], [-53, -44], [-53, -55], [-21, -36], [-18, -32], [-18, -57],
     // Middle & Right column trees
     [2.5, 44], [21.5, 45], [25, 28], [26, 18], [26, 10],
-    [46.8, 17], [47.2, 26], [47.2, -56], [25, -24], [25, -55],
+    [46.8, 17], [47.2, 26], [47.2, -56], [25.8, -24.8], [25, -55],
     // Outer avenue trees along surrounding streets
     [-61, -45], [-61, -20], [-61, 15], [-61, 45],
     [51.0, -45], [51.0, -10], [51.0, 25], [51.0, 50],

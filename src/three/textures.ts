@@ -39,6 +39,13 @@ export interface ProceduralTextures {
   gateMedianSignTex: THREE.CanvasTexture;
   gateSafetyBannerTex: THREE.CanvasTexture;
   prSignTex: THREE.CanvasTexture;
+  constructionSignTex: THREE.CanvasTexture;
+  breezeBlockTex: THREE.CanvasTexture;
+  ventedSoffitTex: THREE.CanvasTexture;
+  ornateCircleGrilleTex: THREE.CanvasTexture;
+  brownShutterTex: THREE.CanvasTexture;
+  weatheredConcreteRoofTex: THREE.CanvasTexture;
+  pepsiKioskTex: THREE.CanvasTexture;
   dispose: () => void;
 }
 
@@ -1060,6 +1067,229 @@ export function createProceduralTextures(maxAnisotropy: number): ProceduralTextu
   prSignTex.colorSpace = THREE.SRGBColorSpace;
   prSignTex.anisotropy = maxAnisotropy;
 
+  // 37. Building 10 Construction & Civil Signboard ("ก่อสร้าง - โยธา / CONSTRUCTION & CIVIL")
+  const csCanvas = document.createElement('canvas');
+  csCanvas.width = 512;
+  csCanvas.height = 160;
+  const csCtx = csCanvas.getContext('2d')!;
+  csCtx.fillStyle = '#18181b';
+  csCtx.fillRect(0, 0, 512, 160);
+  csCtx.strokeStyle = '#d97706';
+  csCtx.lineWidth = 6;
+  csCtx.strokeRect(5, 5, 502, 150);
+  csCtx.fillStyle = '#f59e0b';
+  csCtx.font = 'bold 54px "Prompt", "Noto Sans Thai", sans-serif';
+  csCtx.textAlign = 'center';
+  csCtx.textBaseline = 'middle';
+  csCtx.fillText('ก่อสร้าง - โยธา', 256, 62);
+  csCtx.fillStyle = '#fde68a';
+  csCtx.font = 'bold 26px "Prompt", sans-serif';
+  csCtx.fillText('CONSTRUCTION & CIVIL', 256, 118);
+  const constructionSignTex = new THREE.CanvasTexture(csCanvas);
+  constructionSignTex.colorSpace = THREE.SRGBColorSpace;
+  constructionSignTex.anisotropy = maxAnisotropy;
+
+  // 38. Building 10 Concrete Breeze-Block Ventilation Wall Texture
+  const bbCanvas = document.createElement('canvas');
+  bbCanvas.width = 128;
+  bbCanvas.height = 128;
+  const bbCtx = bbCanvas.getContext('2d')!;
+  bbCtx.fillStyle = '#d6d3cb';
+  bbCtx.fillRect(0, 0, 128, 128);
+  for (let r = 0; r < 4; r++) {
+    for (let c = 0; c < 4; c++) {
+      const bx = c * 32;
+      const by = r * 32;
+      bbCtx.strokeStyle = '#9ca3af';
+      bbCtx.lineWidth = 2;
+      bbCtx.strokeRect(bx + 1, by + 1, 30, 30);
+      bbCtx.fillStyle = '#334155';
+      bbCtx.fillRect(bx + 7, by + 7, 18, 18);
+      bbCtx.fillStyle = '#b8b4aa';
+      bbCtx.fillRect(bx + 13, by + 7, 6, 18);
+      bbCtx.fillRect(bx + 7, by + 13, 18, 6);
+    }
+  }
+  const breezeBlockTex = new THREE.CanvasTexture(bbCanvas);
+  breezeBlockTex.wrapS = THREE.RepeatWrapping;
+  breezeBlockTex.wrapT = THREE.RepeatWrapping;
+  breezeBlockTex.repeat.set(3, 2);
+  breezeBlockTex.colorSpace = THREE.SRGBColorSpace;
+  breezeBlockTex.anisotropy = maxAnisotropy;
+
+  // 39. Building 10 Vented White Ribbed Soffit Texture
+  const sfCanvas = document.createElement('canvas');
+  sfCanvas.width = 256;
+  sfCanvas.height = 128;
+  const sfCtx = sfCanvas.getContext('2d')!;
+  sfCtx.fillStyle = '#edeae4';
+  sfCtx.fillRect(0, 0, 256, 128);
+  for (let x = 0; x < 256; x += 32) {
+    sfCtx.fillStyle = '#cbd5e1';
+    sfCtx.fillRect(x, 0, 2, 128);
+    // Small perforated vent slots
+    sfCtx.fillStyle = '#94a3b8';
+    for (let y = 16; y < 112; y += 28) {
+      sfCtx.fillRect(x + 8, y, 16, 4);
+      sfCtx.fillRect(x + 8, y + 8, 16, 4);
+    }
+  }
+  const ventedSoffitTex = new THREE.CanvasTexture(sfCanvas);
+  ventedSoffitTex.wrapS = THREE.RepeatWrapping;
+  ventedSoffitTex.wrapT = THREE.RepeatWrapping;
+  ventedSoffitTex.repeat.set(6, 4);
+  ventedSoffitTex.colorSpace = THREE.SRGBColorSpace;
+  ventedSoffitTex.anisotropy = maxAnisotropy;
+
+  // 40. Building 9 Ornamental Wrought-Iron Circular-Ring Window Grille Texture
+  const ocCanvas = document.createElement('canvas');
+  ocCanvas.width = 256;
+  ocCanvas.height = 160;
+  const ocCtx = ocCanvas.getContext('2d')!;
+  // Warm interior glimpse behind window glass
+  const ocBg = ocCtx.createLinearGradient(0, 0, 256, 160);
+  ocBg.addColorStop(0, '#3a424a');
+  ocBg.addColorStop(0.5, '#2b333b');
+  ocBg.addColorStop(1, '#1e252c');
+  ocCtx.fillStyle = ocBg;
+  ocCtx.fillRect(0, 0, 256, 160);
+  // Subtle warm-orange/cream interior accents visible behind glass
+  ocCtx.fillStyle = 'rgba(220, 95, 65, 0.28)';
+  ocCtx.fillRect(28, 52, 46, 70);
+  ocCtx.fillStyle = 'rgba(226, 232, 240, 0.14)';
+  ocCtx.fillRect(108, 34, 62, 86);
+  // Cream-white vertical bars & oval/circle ring ornaments
+  ocCtx.strokeStyle = '#ece6d8';
+  ocCtx.lineWidth = 3;
+  for (let x = 20; x < 246; x += 26) {
+    ocCtx.beginPath();
+    ocCtx.moveTo(x, 6);
+    ocCtx.lineTo(x, 154);
+    ocCtx.stroke();
+
+    // Ornamental circle/oval rings along each vertical bar
+    for (const cy of [46, 114]) {
+      ocCtx.beginPath();
+      ocCtx.arc(x, cy, 10, 0, Math.PI * 2);
+      ocCtx.stroke();
+    }
+    // Center oval ring
+    ocCtx.beginPath();
+    ocCtx.ellipse(x, 80, 8, 14, 0, 0, Math.PI * 2);
+    ocCtx.stroke();
+  }
+  // Horizontal rail bars & aluminum outer frame
+  ocCtx.fillStyle = '#e2ddd0';
+  ocCtx.fillRect(0, 78, 256, 4);
+  ocCtx.strokeStyle = '#cbd5e1';
+  ocCtx.lineWidth = 8;
+  ocCtx.strokeRect(4, 4, 248, 152);
+  ocCtx.fillStyle = '#cbd5e1';
+  ocCtx.fillRect(125, 0, 6, 160);
+  const ornateCircleGrilleTex = new THREE.CanvasTexture(ocCanvas);
+  ornateCircleGrilleTex.colorSpace = THREE.SRGBColorSpace;
+  ornateCircleGrilleTex.anisotropy = maxAnisotropy;
+
+  // 41. Building 12 Brown Corrugated Roll-Up Shutter Door Texture
+  const bshCanvas = document.createElement('canvas');
+  bshCanvas.width = 160;
+  bshCanvas.height = 160;
+  const bshCtx = bshCanvas.getContext('2d')!;
+  bshCtx.fillStyle = '#71533b';
+  bshCtx.fillRect(0, 0, 160, 160);
+  for (let y = 0; y < 160; y += 8) {
+    bshCtx.fillStyle = 'rgba(255,240,220,0.12)';
+    bshCtx.fillRect(0, y, 160, 2);
+    bshCtx.fillStyle = 'rgba(25,15,8,0.28)';
+    bshCtx.fillRect(0, y + 6, 160, 2);
+  }
+  // Perforated vent slats near upper shutter
+  bshCtx.fillStyle = '#2d1e14';
+  for (let y = 26; y <= 46; y += 8) {
+    for (let x = 28; x <= 128; x += 10) {
+      bshCtx.fillRect(x, y, 5, 3);
+    }
+  }
+  const brownShutterTex = new THREE.CanvasTexture(bshCanvas);
+  brownShutterTex.colorSpace = THREE.SRGBColorSpace;
+  brownShutterTex.anisotropy = maxAnisotropy;
+
+  // 28. Weathered concrete flat-roof slab texture (mottled grey-beige concrete with rainwater streaks & seams)
+  const wcrCanvas = document.createElement('canvas');
+  wcrCanvas.width = 256;
+  wcrCanvas.height = 256;
+  const wcrCtx = wcrCanvas.getContext('2d')!;
+  wcrCtx.fillStyle = '#9e9a8e';
+  wcrCtx.fillRect(0, 0, 256, 256);
+  for (let i = 0; i < 65; i++) {
+    const sx = (Math.abs(Math.sin(i * 19.3) * 43758.5) % 1) * 256;
+    const sy = (Math.abs(Math.sin(i * 47.1) * 23421.3) % 1) * 256;
+    const sw = 10 + (i % 4) * 8;
+    const sh = 24 + (i % 5) * 16;
+    wcrCtx.fillStyle = i % 3 === 0 ? 'rgba(72, 70, 62, 0.24)' : 'rgba(182, 178, 166, 0.22)';
+    wcrCtx.fillRect(sx, sy, sw, sh);
+  }
+  for (let i = 0; i < 380; i++) {
+    const px = (Math.abs(Math.sin(i * 83.7) * 43758.5) % 1) * 256;
+    const py = (Math.abs(Math.sin(i * 29.1) * 23421.3) % 1) * 256;
+    wcrCtx.fillStyle = i % 2 === 0 ? 'rgba(55, 53, 48, 0.2)' : 'rgba(220, 216, 206, 0.16)';
+    wcrCtx.fillRect(px, py, 3, 5);
+  }
+  wcrCtx.strokeStyle = 'rgba(65, 62, 56, 0.22)';
+  wcrCtx.lineWidth = 2;
+  for (let gx = 0; gx < 256; gx += 64) {
+    wcrCtx.beginPath();
+    wcrCtx.moveTo(gx, 0);
+    wcrCtx.lineTo(gx, 256);
+    wcrCtx.stroke();
+  }
+  for (let gy = 0; gy < 256; gy += 64) {
+    wcrCtx.beginPath();
+    wcrCtx.moveTo(0, gy);
+    wcrCtx.lineTo(256, gy);
+    wcrCtx.stroke();
+  }
+  const weatheredConcreteRoofTex = new THREE.CanvasTexture(wcrCanvas);
+  weatheredConcreteRoofTex.wrapS = THREE.RepeatWrapping;
+  weatheredConcreteRoofTex.wrapT = THREE.RepeatWrapping;
+  weatheredConcreteRoofTex.repeat.set(3, 2);
+  weatheredConcreteRoofTex.colorSpace = THREE.SRGBColorSpace;
+  weatheredConcreteRoofTex.anisotropy = maxAnisotropy;
+
+  // 29. Blue beverage kiosk graphic wrap (for Building 7 Canteen front kiosk)
+  const pkCanvas = document.createElement('canvas');
+  pkCanvas.width = 256;
+  pkCanvas.height = 256;
+  const pkCtx = pkCanvas.getContext('2d')!;
+  pkCtx.fillStyle = '#0f4fa8';
+  pkCtx.fillRect(0, 0, 256, 256);
+  pkCtx.strokeStyle = '#38bdf8';
+  pkCtx.lineWidth = 5;
+  for (let i = -256; i < 512; i += 36) {
+    pkCtx.beginPath();
+    pkCtx.moveTo(i, 0);
+    pkCtx.lineTo(i + 160, 256);
+    pkCtx.stroke();
+  }
+  // White-rimmed circular red/white/blue emblem
+  pkCtx.fillStyle = '#ffffff';
+  pkCtx.beginPath();
+  pkCtx.arc(128, 120, 48, 0, Math.PI * 2);
+  pkCtx.fill();
+  pkCtx.fillStyle = '#dc2626';
+  pkCtx.beginPath();
+  pkCtx.arc(128, 120, 42, Math.PI * 0.92, Math.PI * 2.02);
+  pkCtx.fill();
+  pkCtx.fillStyle = '#1d4ed8';
+  pkCtx.beginPath();
+  pkCtx.arc(128, 120, 42, Math.PI * 0.08, Math.PI * 0.95);
+  pkCtx.fill();
+  pkCtx.fillStyle = '#ffffff';
+  pkCtx.fillRect(86, 113, 84, 14);
+  const pepsiKioskTex = new THREE.CanvasTexture(pkCanvas);
+  pepsiKioskTex.colorSpace = THREE.SRGBColorSpace;
+  pepsiKioskTex.anisotropy = maxAnisotropy;
+
   return {
     grassTex,
     asphaltTex,
@@ -1099,6 +1329,13 @@ export function createProceduralTextures(maxAnisotropy: number): ProceduralTextu
     gateMedianSignTex,
     gateSafetyBannerTex,
     prSignTex,
+    constructionSignTex,
+    breezeBlockTex,
+    ventedSoffitTex,
+    ornateCircleGrilleTex,
+    brownShutterTex,
+    weatheredConcreteRoofTex,
+    pepsiKioskTex,
     dispose: () => {
       grassTex.dispose();
       asphaltTex.dispose();
@@ -1138,6 +1375,13 @@ export function createProceduralTextures(maxAnisotropy: number): ProceduralTextu
       gateMedianSignTex.dispose();
       gateSafetyBannerTex.dispose();
       prSignTex.dispose();
+      constructionSignTex.dispose();
+      breezeBlockTex.dispose();
+      ventedSoffitTex.dispose();
+      ornateCircleGrilleTex.dispose();
+      brownShutterTex.dispose();
+      weatheredConcreteRoofTex.dispose();
+      pepsiKioskTex.dispose();
     },
   };
 }
