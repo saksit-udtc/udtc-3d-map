@@ -1082,6 +1082,17 @@ export function buildCampusBuilding(
     });
     const postMat = new THREE.MeshStandardMaterial({ color: '#64748b', roughness: 0.5, metalness: 0.6 });
 
+    // L-shaped concrete parking floor pads
+    const pad1 = new THREE.Mesh(new THREE.BoxGeometry(17.6, 0.08, 5.4), plinthMat);
+    pad1.position.set(0, 0.04, 2.2);
+    pad1.receiveShadow = true;
+    group.add(pad1);
+
+    const pad2 = new THREE.Mesh(new THREE.BoxGeometry(5.0, 0.08, 12.6), plinthMat);
+    pad2.position.set(-6.4, 0.04, -1.6);
+    pad2.receiveShadow = true;
+    group.add(pad2);
+
     // Bottom horizontal wing
     const roof1 = new THREE.Mesh(new THREE.BoxGeometry(17.5, 0.25, 5.2), metalMat);
     roof1.position.set(0, 2.7, 2.2);

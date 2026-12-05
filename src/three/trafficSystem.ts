@@ -377,7 +377,7 @@ export function createTrafficSystem(): TrafficSystem {
     400
   );
 
-  // Road Loop 3: Internal Campus Paved Loop (following West Spine, North Road, Middle-East Spine & Sweeping Front Connector)
+  // Road Loop 3: Internal Campus Paved Loop (following West Spine, North Road, Middle-East Spine & SW Forecourt)
   const campusInnerPath = buildRoundedRectPath(
     [
       [-54.2, -59.2],
@@ -386,9 +386,10 @@ export function createTrafficSystem(): TrafficSystem {
       [0.2, 37.6],
       [-7.5, 42.0],
       [-23.5, 48.2],
-      [-43.2, 48.0],
-      [-45.9, 45.5],
-      [-45.9, 34.0],
+      [-32.5, 50.2],
+      [-46.2, 50.2],
+      [-48.8, 48.0],
+      [-48.8, 33.5],
       [-54.2, 29.8],
     ],
     2.0,
