@@ -1,0 +1,6 @@
+{
+  "name": "แผนที่ 3 มิติ วิทยาลัยเทคนิคอุดรธานี",
+  "description": "แผนที่วิทยาลัยเทคนิคอุดรธานี 3 มิติแบบโต้ตอบได้ สไตล์ Low-Poly สีสันสดใส พร้อมจุดสังเกตอาคาร 1-29 และโหมดกลางวัน-กลางคืน",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
